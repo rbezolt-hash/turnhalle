@@ -83,8 +83,13 @@ export class Rig {
       const rel = Qha.clone().multiply(Qel.clone().invert()), ax2 = fd.clone().normalize(), pr = V(rel.x, rel.y, rel.z).dot(ax2); let ang = 2 * Math.atan2(pr, rel.w); if (ang > Math.PI) ang -= 2 * Math.PI; if (ang < -Math.PI) ang += 2 * Math.PI;
       this.set('lowerarm_' + s, q0().setFromAxisAngle(ax2, ang * .55).multiply(Qel)); this.set('hand_' + s, Qha); this.tw = this.tw || {}; this.tw[s] = ang / D2R;
       const c = p['c' + s], pw = v(p['p' + s]), hdn = hd.clone().normalize(), bend = hdn.clone().cross(pw).normalize(); let hand = 'hand_' + s;
-      for (const f of ['index', 'middle', 'ring', 'pinky']) { let acc = 0; [68, 88, 60].forEach((m, i) => { acc += m * c * (f == 'pinky' ? 1.06 : 1); this.set(`${f}_0${i + 1}_${s}`, q0().setFromAxisAngle(bend, (acc - 14) * D2R).multiply(Qha)); }); }
-      let acc = 0; (c > .6 ? [34, 34, 44] : [16, 20, 28]).forEach((m, i) => { acc += m * c; const tx = hdn.clone().multiplyScalar(.85 * sg).addScaledVector(bend, .5).normalize(); this.set(`thumb_0${i + 1}_${s}`, q0().setFromAxisAngle(tx, acc * D2R).multiply(Qha)); });
+      // Ab .6 wird die Hand zur Faust: Finger liegen parallel und rollen ganz ein, der Daumen legt sich quer davor
+      const w = Math.max(0, Math.min(1, (c - .6) / .35)), hr = this['hand' + s].clone().normalize(), qf = q0(), seg = (f, i) => { const n = i < 3 ? i : 2, d = this.rp[`${f}_0${n + 1}_${s}`].clone().sub(this.rp[`${f}_0${n}_${s}`]).normalize(); return d; };
+      for (const f of ['index', 'middle', 'ring', 'pinky']) { let acc = 0; [68, 88, 60].forEach((m, i) => { acc += m * c * (f == 'pinky' ? 1.06 : 1); const Q = q0().setFromAxisAngle(bend, (acc - 14) * D2R).multiply(Qha);
+        if (w) Q.slerp(qf.setFromAxisAngle(bend, [82, 176, 246][i] * D2R).multiply(Qha).multiply(q0().setFromUnitVectors(seg(f, i + 1), hr)), w); this.set(`${f}_0${i + 1}_${s}`, Q); }); }
+      const pn = pw.clone().addScaledVector(hdn, -pw.dot(hdn)).normalize(), ac = this.rp['index_01_' + s].clone().sub(this.rp['pinky_01_' + s]).applyQuaternion(Qha).normalize();
+      let acc = 0; (c > .6 ? [34, 34, 44] : [16, 20, 28]).forEach((m, i) => { acc += m * c; const tx = hdn.clone().multiplyScalar(.85 * sg).addScaledVector(bend, .5).normalize(), Q = q0().setFromAxisAngle(tx, acc * D2R).multiply(Qha);
+        if (w) { const [h, n, x] = [[.62, .72, .30], [.62, .42, -.66], [.05, .12, -1]][i], to = hdn.clone().multiplyScalar(h).addScaledVector(pn, n).addScaledVector(ac, x).normalize(); Q.slerp(q0().setFromUnitVectors(seg('thumb', i + 1).applyQuaternion(Qha), to).multiply(Qha), w); } this.set(`thumb_0${i + 1}_${s}`, Q); });
     }
   }
 }

@@ -1,9 +1,9 @@
 // Offline-Betrieb: sofort aus dem Speicher starten, im Hintergrund aktualisieren.
-const CACHE = 'turnhalle-17';
+const CACHE = 'turnhalle-18';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'fonts/archivo-latin-wdth-normal.woff2',
   ...['three.js', 'trainer.js', 'stage.js', 'muscles.js', 'life.js', 'moves.js', 'dress.js', 'info.json', 'male.glb', 'mask-male.jpg', 'female.glb', 'mask-female.jpg'].map(f => '3d/' + f), 'voice/index.json', 'voice/frau.mp3', 'voice/mann.mp3',
-  ...'hampel wandsitz liege crunch stufe knie dips plank knielauf ausfall liegerot seit burpee berg bruecke superman rad beinheben seitaus boxen vier waden sprung armkreis beuge katze kobra kind seitbeuge hueft hund klimm negativ haengen hangknie dreher bandzieh rudern einbein rplank deadbug seitli seitre einli einre kopf nackseit yheben seitheb liegeeng liegeerh tap bul bulli bulre vorrud kreuz drueck pike body'.split(' ').map(i => `3d/img/${i}.jpg`)];
+  ...'hampel wandsitz liege crunch stufe knie dips plank knielauf ausfall liegerot seit burpee berg bruecke superman rad beinheben seitaus boxen vier waden sprung armkreis beuge katze kobra kind seitbeuge hueft hund klimm negativ haengen hangknie dreher bandzieh rudern einbein rplank deadbug seitli seitre einli einre kopf nackseit yheben seitheb liegeeng liegeerh tap bul bulli bulre vorrud kreuz drueck pike body jubel'.split(' ').map(i => `3d/img/${i}.jpg`)];
 
 // Nur echte App-Dateien speichern, nie eine Umleitung.
 const good = r => r.ok && !r.redirected && r.type === 'basic';

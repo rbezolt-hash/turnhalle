@@ -9,3 +9,12 @@ for i,(k,n) in enumerate(N.items()):
 # Nach "mit" steht der dritte Fall
 DAT={"hampel":"Hampelmännern","liege":"Liegestützen","ausfall":"Ausfallschritten","liegerot":"Liegestützen mit Drehung","seitaus":"seitlichen Ausfallschritten","kobra":"der Kobra","kind":"der Haltung des Kindes","klimm":"Klimmzügen","negativ":"negativen Klimmzügen","einbein":"einbeiniger Schulterbrücke","einli":"einbeiniger Brücke, links","einre":"einbeiniger Brücke, rechts","liegeeng":"engen Liegestützen","liegeerh":"Liegestützen mit erhöhten Füßen","vorrud":"vorgebeugtem Rudern","pike":"Liegestützen mit hoher Hüfte","bul":"einbeinigen Kniebeugen am Stuhl","bulli":"einbeinigen Kniebeugen, links","bulre":"einbeinigen Kniebeugen, rechts","hund":"dem herabschauenden Hund","beuge":"der Rumpfbeuge","bruecke":"der Schulterbrücke","seit":"dem Seitstütz","plank":"dem Unterarmstütz"}
 for k,n in DAT.items():X["s_"+k]=X["s_"+k].split(" mit: ")[0]+" mit "+n+"."
+# Anfeuern im Training
+X.update({"halb":"Halbzeit! Weiter so.","halb_2":"Die Hälfte hast du schon.","halb_3":"Halbzeit! Du machst das super.",
+"zehn":"Noch zehn Sekunden!","zehn_2":"Endspurt! Noch zehn Sekunden.","zehn_3":"Zehn Sekunden noch, halt durch!",
+"lob":"Sehr gut!","lob_2":"Stark gemacht!","lob_3":"Richtig gut!",
+"letzte":"Das ist die letzte Kraftübung. Gib noch mal alles!","schluss":"Letzte Übung! Zieh durch!",
+"mitte":"Die Hälfte vom Training ist geschafft!","mitte_2":"Du bist schon über der Hälfte. Weiter so!",
+"woche":"Geschafft! Das waren alle drei Trainings in dieser Woche. Richtig stark!",
+"rekord":"Neuer Rekord! So viel hast du noch nie in einer Woche trainiert.",
+"level":"Und du hast ein neues Level erreicht!","wieder":"Schön, dass du wieder da bist!"})

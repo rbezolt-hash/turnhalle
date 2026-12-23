@@ -19,6 +19,13 @@ Die Ansagen in `voice/` sind vorab mit Qwen3-TTS 1.7B (Alibaba, Apache 2.0) erze
 
 Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in `M` in `index.html` (welche Übung welche Muskeln trainiert). Schrift: Archivo (SIL Open Font License).
 
+## Motivation
+
+- Level und Punkte (`level`), Rekorde (`records`), Medaillen (`medals`) und die Serie mit Jokern (`chain`) werden immer aus dem Verlauf gerechnet, nichts davon wird extra gespeichert.
+- Zurufe im Training: `cheer` und `between`. Die Aufnahmen heißen `halb`, `zehn`, `lob`, `mitte`, `letzte`, `schluss`, `woche`, `rekord`, `level`, `wieder`.
+- Erinnerung: `remind` erzeugt eine Kalenderdatei mit drei wöchentlichen Terminen.
+- Studiolicht: `mood` in `3d/stage.js` (0 neutral, 1 Übung läuft, 2 Jubel).
+
 ## Musik und Apple Health
 
 Die App meldet sich auf iOS als `ambient` an, Musik aus anderen Apps läuft also weiter. Automatisch leiser machen kann eine Web-App sie dort nicht, deshalb verstärkt „Lauter für Musik“ Stimme und Signaltöne. In Health schreiben darf eine Web-App auch nicht. Sie ruft stattdessen den Kurzbefehl `Turnhalle` auf und übergibt die Minuten, Anleitung in den Einstellungen.
