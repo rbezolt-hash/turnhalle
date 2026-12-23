@@ -18,3 +18,6 @@ X.update({"halb":"Halbzeit! Weiter so.","halb_2":"Die Hälfte hast du schon.","h
 "woche":"Geschafft! Das waren alle drei Trainings in dieser Woche. Richtig stark!",
 "rekord":"Neuer Rekord! So viel hast du noch nie in einer Woche trainiert.",
 "level":"Und du hast ein neues Level erreicht!","wieder":"Schön, dass du wieder da bist!"})
+# Technik während der Übung, Rückfrage und Stufen
+X.update({"t_atmen":"Atme ruhig weiter.","t_atmen_2":"Nicht die Luft anhalten, ruhig weiteratmen.","t_bauch":"Bauch fest, der Rücken bleibt gerade.","t_bauch_2":"Spann den Bauch an und bleib in einer Linie.","t_schulter":"Schultern tief, weg von den Ohren.","t_schulter_2":"Zieh die Schulterblätter zusammen.","t_langsam":"Langsam zurück, nicht fallen lassen.","t_langsam_2":"Ruhig und kontrolliert, das macht stark.","t_huefte":"Halte die Hüfte schön oben.","t_huefte_2":"Hüfte hoch und den Po anspannen.","t_knie":"Die Knie zeigen in Richtung der Zehen.","t_knie_2":"Brust raus und das Gewicht auf die Fersen.","t_leise":"Lande weich und leise.","t_tempo":"Bleib locker und halte dein Tempo.",
+"frage":"Wie viel wäre noch gegangen? Tipp es kurz an.","schwerer":"Heute eine Stufe schwerer.","schwerer_2":"Diesmal nehmen wir die schwerere Stufe.","stufe":"Nächstes Mal wird es eine Stufe schwerer. Stark!"})
