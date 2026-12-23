@@ -19,12 +19,18 @@ Die Ansagen in `voice/` sind vorab mit Qwen3-TTS 1.7B (Alibaba, Apache 2.0) erze
 
 Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in `M` in `index.html` (welche Übung welche Muskeln trainiert). Schrift: Archivo (SIL Open Font License).
 
+## Trainingslogik
+
+- Plan: `PHASES` und `planW`. Die Kurzfassung (`plan…-k`) hat eine Runde und zählt als Plantraining.
+- Stufen: `UP` nennt je Übung die schwereren Ausführungen. Nach der letzten Runde fragt die App, wie viel noch ging (0 nichts, 1 ein bis drei, 2 vier oder mehr). Die Antworten liegen als `r` am Training, `steps` rechnet daraus die Stufen. Eine 2 hebt an, zwei Nullen hintereinander senken.
+- `WHY` enthält die Texte und Quellen der Seite „Warum das wirkt“.
+
 ## Motivation
 
 - Level und Punkte (`level`), Rekorde (`records`), Medaillen (`medals`) und die Serie mit Jokern (`chain`) werden immer aus dem Verlauf gerechnet, nichts davon wird extra gespeichert.
-- Zurufe im Training: `cheer` und `between`. Die Aufnahmen heißen `halb`, `zehn`, `lob`, `mitte`, `letzte`, `schluss`, `woche`, `rekord`, `level`, `wieder`.
+- Zurufe im Training: `cheer` und `between`. Die Aufnahmen heißen `halb`, `zehn`, `lob`, `mitte`, `letzte`, `schluss`, `woche`, `rekord`, `level`, `wieder`. Technik-Hinweise (`TIP`) heißen `t_…`.
 - Erinnerung: `remind` erzeugt eine Kalenderdatei mit drei wöchentlichen Terminen.
-- Studiolicht: `mood` in `3d/stage.js` (0 neutral, 1 Übung läuft, 2 Jubel).
+- Studiolicht: `mood` in `3d/stage.js` (0 neutral, 1 Übung läuft, 2 Jubel). Punkte gibt es auch für neue Stufen und für den Wiedereinstieg nach fünf oder mehr Tagen.
 
 ## Musik und Apple Health
 

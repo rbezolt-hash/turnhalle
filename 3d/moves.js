@@ -306,6 +306,8 @@ EX.bulli = EX.bul; other('bulre', 'bul');
 }
 
 // Stelle der Bewegung (0 bis 1), die das Übungsbild zeigt
+// Bilder dieser Ausdauerübungen entstehen im orangen Licht
+export const HOT = ['hampel', 'knielauf', 'burpee', 'berg', 'boxen', 'sprung', 'jubel'];
 export const STILL = {hampel:.5,knie:.45,liege:.44,ausfall:.25,crunch:.45,stufe:.12,dips:.45,liegerot:.42,burpee:.3,bruecke:.45,superman:.45,rad:0,beinheben:.44,seitaus:.25,boxen:.16,vier:.26,waden:.42,sprung:.34,armkreis:.2,beuge:.5,katze:.1,kobra:.45,seitbeuge:.28,hueft:.4,klimm:.44,negativ:.2,hangknie:.4,dreher:.52,haengen:0,rudern:.4,kopf:.5,nackseit:.5,yheben:.45,seitheb:.42,liegeeng:.45,liegeerh:.45,tap:.23,bul:.45,bulli:.45,bulre:.45,vorrud:.4,kreuz:.44,drueck:.4,pike:.45,bandzieh:.42,einbein:.45,einli:.45,einre:.45,deadbug:.28,rplank:0};
 { // Jubel nach dem Training: Fäuste hoch, kleiner Sprung
   const a = S({ hip: [0, .93, 0], fl: [.15, .084, 0], kl: [.2, 0, 1], tl: [.2, 0, 1], hl: [.27, 1.30, .22], el: [.8, -1, -.2], pl: [-1, 0, 0], ...fist });

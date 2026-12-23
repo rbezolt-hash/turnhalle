@@ -26,7 +26,7 @@ export function propsFor(e) {
     const m = std('#ff4a26', .5), tube = () => { const c = new T.Mesh(new T.CylinderGeometry(.006, .006, 1, 10), m); c.castShadow = true; g.add(c); return c; }, parts = [tube(), tube(), tube(), tube(), tube()], Y = new T.Vector3(0, 1, 0);
     const set = (c, a, b) => { const d = b.clone().sub(a); c.position.copy(a).addScaledVector(d, .5); { const l = d.length(), q = Math.min(1.35, Math.max(.7, Math.sqrt(.7 / l))); c.scale.set(q, l, q); } c.quaternion.setFromUnitVectors(Y, d.normalize()); };
     g.userData.tick = rig => { const foot = [], hand = [], free = e.prop == 'bandhand', under = e.prop == 'bandfoot'; ['l', 'r'].forEach((k, i) => { const x = rig.wp['foot_' + k].x, o = i ? -1 : 1, f = new T.Vector3(x + o * .05, under ? .008 : rig.wp['foot_' + k].y + .07, rig.wp['foot_' + k].z + (under ? .07 : .098)), n = rig.b['middle_01_' + k].getWorldPosition(new T.Vector3()), p = rig.b['middle_02_' + k].getWorldPosition(new T.Vector3()), w = rig.wp['hand_' + k], h = n.lerp(p, .5).add(free ? new T.Vector3(0, -.026, 0) : new T.Vector3(-o * .028, 0, 0)); hand.push(h);
-      foot.push(f); if (free) { parts[i].visible = parts[3 + i].visible = false; return; } set(parts[i], f, h); set(parts[3 + i], h, h.clone().add(new T.Vector3(o * .004, .055, -.012))); }); set(parts[2], ...(free ? hand : foot)); }; }
+      foot.push(f); if (free) { parts[i].visible = parts[3 + i].visible = false; return; } set(parts[i], f, h); set(parts[3 + i], h, h.clone().add(new T.Vector3(o * .002, .03, -.007))); }); set(parts[2], ...(free ? hand : foot)); }; }
   if (e.prop == 'wall') g.add(box(1.5, 2.3, .08, 0, 1.15, e.pz, std('#4a4d54', .85)));
   if (e.mat) { const [w, l, z] = e.mat, m = box(w, .012, l, 0, .0, z || 0, std('#33363c', .92)); m.position.y = .001; m.castShadow = false; g.add(m); }
   return g;
@@ -38,16 +38,33 @@ function shade(w, h, from, to, f) {
   x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// Gummiboden: Platten von einem Meter mit Fugen und kleinen Sprenkeln
+function rubber() {
+  const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#2c2c2f'; x.fillRect(0, 0, n, n);
+  for (let i = 0; i < 2600; i++) { const v = rnd(); x.fillStyle = v < .5 ? '#232326' : v < .93 ? '#37373b' : '#6a6b72'; const r = 1 + rnd() * 2.2; x.fillRect(rnd() * n, rnd() * n, r, r * (.6 + rnd() * .8)); }
+  x.fillStyle = '#161618'; x.fillRect(0, 0, n, 3); x.fillRect(0, 0, 3, n); x.fillStyle = '#3a3a3e'; x.fillRect(3, 3, n, 1.5); x.fillRect(3, 3, 1.5, n);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = 1000 /* RepeatWrapping */; t.repeat.set(18, 18); t.anisotropy = 16; return t;
+}
+// Graustufe als Deckkraft: f(u, v) liefert 0 bis 1
+function fade(w, h, f) { const t = shade(w, h, [0, 0, 0], [255, 255, 255], f); t.colorSpace = '' /* keine Farbe, nur Werte */; return t; }
 function studio() {
-  const walls = [], g = new T.Group(), BG = [30, 31, 35];
-  // Boden: Lichtkegel in der Mitte, läuft nach außen ins Dunkel
-  const f = new T.Mesh(new T.PlaneGeometry(18, 18), std('#ffffff', .68, { map: shade(768, 768, [13, 13, 15], [47, 45, 44], (u, v) => 1 - smooth(.02, .24, Math.hypot(u - .5, v - .5))) })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; g.add(f);
-  // Vier gleiche Wände mit Lichtfläche, damit das Studio aus jedem Blickwinkel stimmt
-  const glow = new T.MeshBasicMaterial({ fog: false, map: shade(384, 224, BG, [92, 95, 102], (u, v) => Math.exp(-((u - .5) ** 2) / .05 - ((v - .8) ** 2) / .1)) }), tube = new T.MeshBasicMaterial({ color: '#fff6ee', fog: false });
+  const walls = [], g = new T.Group(), BG = [17, 18, 21], flat = (w, l, m, y) => { const p = new T.Mesh(new T.PlaneGeometry(w, l), m); p.rotation.x = -Math.PI / 2; p.position.y = y; return p; };
+  const f = flat(18, 18, std('#d2d2d6', .86, { map: rubber() }), 0); f.receiveShadow = true; g.add(f);
+  // Lichtkegel in der Mitte, nach außen wird der Boden dunkel
+  const v = flat(18, 18, new T.MeshBasicMaterial({ color: '#0b0b0d', transparent: true, depthWrite: false, fog: false, alphaMap: fade(256, 256, (u, w) => .93 * smooth(.035, .27, Math.hypot(u - .5, w - .5))) }), .0008); v.renderOrder = 1; g.add(v);
+  // Vier gleiche Wände aus Paneelen mit Lichtfläche, damit das Studio aus jedem Blickwinkel stimmt
+  const glow = new T.MeshBasicMaterial({ fog: false, map: shade(1536, 224, BG, [96, 99, 107], (u, v) => { const k = Math.exp(-((u - .5) ** 2) / .05 - ((v - .8) ** 2) / .1), q = (u * 20) % 1; return k * (.86 + .14 * q) * (q < .035 ? .35 : 1); }) });
+  const tube = new T.MeshBasicMaterial({ color: '#fff6ee', fog: false }), add = { transparent: true, depthWrite: false, fog: false, blending: 2 /* AdditiveBlending */ };
+  const line = new T.MeshBasicMaterial({ color: '#fff6ee', ...add, opacity: .75 }), wash = new T.MeshBasicMaterial({ color: '#fff6ee', ...add, opacity: .2, alphaMap: fade(256, 128, (u, v) => (v ** 3) * Math.exp(-((u - .5) ** 2) / .07)) });
+  const streak = new T.MeshBasicMaterial({ color: '#fff6ee', ...add, opacity: .3, alphaMap: fade(64, 256, (u, v) => Math.exp(-((u - .5) ** 2) / .012) * (1 - v) ** 1.6) });
   for (let i = 0; i < 4; i++) { const w = new T.Group(), p = new T.Mesh(new T.PlaneGeometry(12, 7), glow); p.position.set(0, 3.5, -6); w.add(p);
-    for (const [x, h] of [[-2.05, 3.3], [-1.75, 2.7], [1.9, 3.3]]) { const b = new T.Mesh(new T.BoxGeometry(.035, h, .035), tube); b.position.set(x, h / 2 + .25, -5.9); w.add(b); }
+    for (const [x, h] of [[-2.05, 3.3], [-1.75, 2.7], [1.9, 3.3]]) { const b = new T.Mesh(new T.BoxGeometry(.035, h, .035), tube); b.position.set(x, h / 2 + .25, -5.9); w.add(b);
+      const r = flat(.62, 3.4, streak, .0016); r.position.x = x; r.position.z = -4.2; r.renderOrder = 2; w.add(r); } // Spiegelung auf dem Boden
+    const b = new T.Mesh(new T.PlaneGeometry(11.9, .018), line); b.position.set(0, .05, -5.94); w.add(b); // Lichtleiste am Boden
+    const o = new T.Mesh(new T.PlaneGeometry(11.9, 1.1), wash); o.position.set(0, .55, -5.95); w.add(o);
     w.rotation.y = i * Math.PI / 2; g.add(w); walls.push([w, -Math.sin(i * Math.PI / 2), -Math.cos(i * Math.PI / 2)]); }
-  Object.assign(g.userData, { walls, glow, tube }); return g;
+  Object.assign(g.userData, { walls, glow, tube, soft: [line, wash, streak] }); return g;
 }
 // Ruhiger Stand für die Muskelkarte
 const BODY = { len: 4, az: 0, look: [0, .93, 0], el: .25, wide: 1.05, tall: 2.02, keys: [[0, P({ hl: [.36, .84, .06], hr: [-.36, .84, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0] })], [2, P({ hl: [.36, .845, .06], hr: [-.36, .845, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0], sp: [-1.5, 0, 0] })]] };
@@ -64,7 +81,7 @@ export async function createStage(canvas, base, look) {
   let heat; await wear(look);
   // Stimmung: 0 neutral, 1 Übung läuft (Studio leuchtet orange), 2 Jubel (pulsiert). Wechselt weich
   let mood = 0, now = 0; const C = (a, b) => [new T.Color(a), new T.Color(b)], cTube = C('#fff6ee', '#ff6a3d'), cGlow = C('#ffffff', '#ffb59c'), cRim = C('#ffd9c8', '#ff5a2c');
-  const tint = dt => { const to = mood == 2 ? .72 + .28 * Math.sin(clock * 6) : mood; now += (to - now) * Math.min(1, dt * (mood == 2 ? 9 : 2.6)); const u = room.userData; u.tube.color.lerpColors(...cTube, now); u.glow.color.lerpColors(...cGlow, now); rims[1].color.lerpColors(...cRim, now); rims[1].intensity = 1 + 2.2 * now; };
+  const tint = dt => { const to = mood == 2 ? .72 + .28 * Math.sin(clock * 6) : mood; now += (to - now) * Math.min(1, dt * (mood == 2 ? 9 : 2.6)); const u = room.userData; u.tube.color.lerpColors(...cTube, now); for (const m of u.soft) m.color.copy(u.tube.color); u.glow.color.lerpColors(...cGlow, now); rims[1].color.lerpColors(...cRim, now); rims[1].intensity = 1 + 2.2 * now; };
   const cam = new T.PerspectiveCamera(26, 1, .1, 40); let id = null, e, f, t = 0, props = null, drag = 0, W = 0, H = 0, flip = false, pad = 0, low = 0, az, spin = 0, px = null, life = 0, clock = 0, since = 9, soft = null, turned = 0, zoom = 0, near = 0;
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w != W || h != H) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return true; };
   const api = {
