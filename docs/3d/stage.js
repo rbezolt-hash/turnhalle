@@ -1,0 +1,88 @@
+// Bühne: dunkles Studio, Licht, Kamera und Abspielen einer Übung. Mit dem Finger seitlich ziehen dreht die Ansicht.
+import { T, P, loadTrainer, clip, mirror } from './trainer.js';
+import { EX } from './moves.js';
+import { muscles } from './muscles.js';
+import { dress, tidy } from './dress.js';
+import { living, breathOf, blinkOf, contacts } from './life.js';
+
+const std = (color, roughness = .8, o = {}) => new T.MeshStandardMaterial({ color, roughness, ...o });
+const box = (w, h, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; return b; };
+
+export function lights(scene, renderer) {
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(new T.RoomEnvironment(), .04).texture; scene.environmentIntensity = .3;
+  const k = new T.DirectionalLight('#fff4e8', 3.0); k.position.set(1.9, 3.8, 2.6); k.castShadow = true; k.shadow.mapSize.set(2048, 2048);
+  Object.assign(k.shadow.camera, { left: -1.8, right: 1.8, top: 2.3, bottom: -1.5, near: .5, far: 9 }); k.shadow.radius = 4; k.shadow.bias = -.0004; k.shadow.normalBias = .012; scene.add(k);
+  for (const [c, i, x, y, z] of [['#eef0ff', 1.7, -2.6, 1.7, -2.6], ['#ffd9c8', 1.0, 2.8, 1.3, -2.2]]) { const l = new T.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); }
+}
+export function propsFor(e) {
+  const g = new T.Group(), wood = std('#3a3c41', .55), steel = std('#c9ced8', .35, { metalness: .8 });
+  if (e.prop?.startsWith('bar')) { // Klimmzugstange
+    const b = new T.Mesh(new T.CylinderGeometry(.017, .017, 1.5, 20), steel); b.rotation.z = Math.PI / 2; b.position.y = 2.3; b.castShadow = true; g.add(b);
+    const p = std('#2b2d31', .5); for (const x of [-.75, .75]) { g.add(box(.07, 2.36, .07, x, 1.18, 0, p)); g.add(box(.07, .05, .9, x, .025, 0, p)); } }
+  if (e.prop?.endsWith('chair')) { // stabiler Hocker, Sitzfläche 44 cm hoch
+    g.add(box(.52, .04, .42, 0, .42, e.pz, wood)); for (const x of [-.22, .22]) for (const z of [-.17, .17]) g.add(box(.035, .40, .035, x, .20, e.pz + z, steel));
+    for (const x of [-.22, .22]) g.add(box(.025, .025, .34, x, .12, e.pz, steel)); }
+  if (e.prop?.startsWith('band')) { // Fitnessband: läuft um beide Fußsohlen oder nur zwischen den Händen
+    const m = std('#ff4a26', .5), tube = () => { const c = new T.Mesh(new T.CylinderGeometry(.006, .006, 1, 10), m); c.castShadow = true; g.add(c); return c; }, parts = [tube(), tube(), tube(), tube(), tube()], Y = new T.Vector3(0, 1, 0);
+    const set = (c, a, b) => { const d = b.clone().sub(a); c.position.copy(a).addScaledVector(d, .5); { const l = d.length(), q = Math.min(1.35, Math.max(.7, Math.sqrt(.7 / l))); c.scale.set(q, l, q); } c.quaternion.setFromUnitVectors(Y, d.normalize()); };
+    g.userData.tick = rig => { const foot = [], hand = [], free = e.prop == 'bandhand', under = e.prop == 'bandfoot'; ['l', 'r'].forEach((k, i) => { const x = rig.wp['foot_' + k].x, o = i ? -1 : 1, f = new T.Vector3(x + o * .05, under ? .008 : rig.wp['foot_' + k].y + .07, rig.wp['foot_' + k].z + (under ? .07 : .098)), n = rig.b['middle_01_' + k].getWorldPosition(new T.Vector3()), p = rig.b['middle_02_' + k].getWorldPosition(new T.Vector3()), w = rig.wp['hand_' + k], h = n.lerp(p, .5).add(free ? new T.Vector3(0, -.026, 0) : new T.Vector3(-o * .028, 0, 0)); hand.push(h);
+      foot.push(f); if (free) { parts[i].visible = parts[3 + i].visible = false; return; } set(parts[i], f, h); set(parts[3 + i], h, h.clone().add(new T.Vector3(o * .004, .055, -.012))); }); set(parts[2], ...(free ? hand : foot)); }; }
+  if (e.prop == 'wall') g.add(box(1.5, 2.3, .08, 0, 1.15, e.pz, std('#4a4d54', .85)));
+  if (e.mat) { const [w, l, z] = e.mat, m = box(w, .012, l, 0, .0, z || 0, std('#33363c', .92)); m.position.y = .001; m.castShadow = false; g.add(m); }
+  return g;
+}
+// Helligkeitsverlauf als Textur: f(u, v) liefert 0 bis 1, dazu feines Rauschen gegen Streifen
+function shade(w, h, from, to, f) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i += 4) { const v = Math.max(0, Math.min(1, f(k / w, j / h))), n = (rnd() - .5) * 2; for (let q = 0; q < 3; q++) d.data[i + q] = from[q] + (to[q] - from[q]) * v + n; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function studio() {
+  const walls = [], g = new T.Group(), BG = [30, 31, 35];
+  // Boden: Lichtkegel in der Mitte, läuft nach außen ins Dunkel
+  const f = new T.Mesh(new T.PlaneGeometry(18, 18), std('#ffffff', .68, { map: shade(768, 768, [13, 13, 15], [47, 45, 44], (u, v) => 1 - smooth(.02, .24, Math.hypot(u - .5, v - .5))) })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; g.add(f);
+  // Vier gleiche Wände mit Lichtfläche, damit das Studio aus jedem Blickwinkel stimmt
+  const glow = new T.MeshBasicMaterial({ fog: false, map: shade(384, 224, BG, [92, 95, 102], (u, v) => Math.exp(-((u - .5) ** 2) / .05 - ((v - .8) ** 2) / .1)) }), tube = new T.MeshBasicMaterial({ color: '#fff6ee', fog: false });
+  for (let i = 0; i < 4; i++) { const w = new T.Group(), p = new T.Mesh(new T.PlaneGeometry(12, 7), glow); p.position.set(0, 3.5, -6); w.add(p);
+    for (const [x, h] of [[-2.05, 3.3], [-1.75, 2.7], [1.9, 3.3]]) { const b = new T.Mesh(new T.BoxGeometry(.035, h, .035), tube); b.position.set(x, h / 2 + .25, -5.9); w.add(b); }
+    w.rotation.y = i * Math.PI / 2; g.add(w); walls.push([w, -Math.sin(i * Math.PI / 2), -Math.cos(i * Math.PI / 2)]); }
+  g.userData.walls = walls; return g;
+}
+// Ruhiger Stand für die Muskelkarte
+const BODY = { len: 4, az: 0, look: [0, .93, 0], el: .25, wide: 1.05, tall: 2.02, keys: [[0, P({ hl: [.36, .84, .06], hr: [-.36, .84, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0] })], [2, P({ hl: [.36, .845, .06], hr: [-.36, .845, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0], sp: [-1.5, 0, 0] })]] };
+const FILE = { m: 'male', w: 'female' };
+
+export async function createStage(canvas, base, look) {
+  const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
+  const s = new T.Scene(); s.background = new T.Color('#17181b'); s.fog = new T.Fog('#17181b', 7, 15); lights(s, r); const room = studio(); s.add(room);
+  const actor = new T.Group(), spots = contacts(), shared = { uOn: { value: 0 }, uBreath: { value: 0 }, uBlink: { value: 0 } }, bodies = {}; actor.add(spots); s.add(actor);
+  // Figuren werden erst geladen, wenn man sie wählt
+  const body = k => bodies[k] ||= (async () => { const [m, info, mask] = await Promise.all([loadTrainer(base + FILE[k] + '.glb'), fetch(base + 'info.json').then(q => q.json()), new T.TextureLoader().loadAsync(base + 'mask-' + FILE[k] + '.jpg')]); mask.flipY = false; m.info = info[k]; m.fem = k == 'w'; m.clothes = dress(m, mask, shared); m.muscle = muscles(m.root, m.clothes.parts, shared); return m; })().catch(q => { delete bodies[k]; throw q; });
+  let me, root, rig, asked = 0;
+  async function wear(o) { const l = tidy(o), n = ++asked, m = await body(l.sex); if (n != asked) return; if (m != me) { if (me) actor.remove(me.root, me.clothes.plait); me = m; ({ root, rig } = m); actor.add(root, m.clothes.plait); } if (m.clothes.set(l)) m.muscle.again(); m.clothes.plait.userData.reset(); m.muscle.show(heat); }
+  let heat; await wear(look);
+  const cam = new T.PerspectiveCamera(26, 1, .1, 40); let id = null, e, f, t = 0, props = null, drag = 0, W = 0, H = 0, flip = false, pad = 0, low = 0, az, spin = 0, px = null, life = 0, clock = 0, since = 9, soft = null, turned = 0, zoom = 0, near = 0;
+  const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w != W || h != H) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return true; };
+  const api = {
+    speed: 1, wear,
+    // flip zeigt die Übung spiegelverkehrt (andere Körperseite), pad und low halten oben und unten Platz für Text frei
+    // az überschreibt die Blickrichtung,
+    // heat {Muskel: 0 bis 1} färbt Muskeln ein, spin dreht die Figur langsam (Grad je Sekunde)
+    // life 0 bis 1: Atmung, Blinzeln, feines Schwanken und ruhige Kamerafahrt; soft blendet beim Wechsel der Übung kurz ab
+    show(n, o = {}) { const m = !!o.flip; if (o.soft && id && (n != id || m != flip)) { if (!soft) soft = { t: 0 }; soft.n = n; soft.o = { ...o, soft: 0 }; return api; } if (soft) { soft = null; canvas.style.opacity = 1; }
+      pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; if (!life) zoom = near;
+      if (n != id || m != flip) { if (n != id) { t = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; f = clip(m ? e.keys.map(([a, p]) => [a, mirror(p)]) : e.keys, e.len); } return api; },
+    dispose() { r.dispose(); r.forceContextLoss(); },
+    has: n => !!EX[n], turn(d) { drag += d; }, at(x) { t = x; }, get len() { return e.len; },
+    render(dt) { if (!e || !fit()) return;
+      if (soft) { soft.t += dt || .016; canvas.style.opacity = Math.max(0, 1 - soft.t / .13); if (soft.t > .13) { const { n, o } = soft; soft = null; api.show(n, o); turned = .0001; } } else if (turned) { turned += dt || .016; canvas.style.opacity = Math.min(1, turned / .22); if (turned > .22) turned = 0; }
+      clock += dt; since += dt; t += dt * api.speed * (1 + life * .05 * Math.sin(clock * .53)); if (px == null) drag += dt * spin; rig.pose(living(f, e.len, t, clock, life)); spots.userData.tick(rig); shared.uBreath.value = life ? breathOf(clock) * life : 0; shared.uBlink.value = life ? blinkOf(clock) : 0; me.clothes.tick(dt); zoom += (near - zoom) * Math.min(1, dt * 5); if (props.userData.tick) { root.updateMatrixWorld(true); props.userData.tick(rig); }
+      const a = ((flip ? -(az ?? e.az) : az ?? e.az) + drag + life * 5 * Math.sin(clock * .21)) * Math.PI / 180, z = zoom * zoom * (3 - 2 * zoom), L = [e.look[0], e.look[1] + (1.615 - e.look[1]) * z, e.look[2]], tan = Math.tan(cam.fov * Math.PI / 360), mixz = (p, q) => p + (q - p) * z, tall = mixz(e.tall || 2.1, .44) / (1 - pad - low), D = Math.max(tall / 2 / tan, mixz(e.wide || 1.5, .34) / 2 / tan / cam.aspect) * (1 + life * .07 * Math.exp(-since * 2.4)) + .5;
+      const y = L[1] + D * tan * (pad - low); cam.position.set(L[0] + Math.sin(a) * D, y + ((e.el ?? .5) + life * .09 * Math.sin(clock * .17)) * D / 4.5, L[2] + Math.cos(a) * D); cam.lookAt(L[0], y, L[2]); for (const [w, x, z] of room.userData.walls) w.visible = cam.position.x * x + cam.position.z * z < 1.5; r.render(s, cam); }
+  };
+  canvas.style.touchAction = 'pan-y';
+  canvas.addEventListener('pointerdown', v => { px = v.clientX; canvas.setPointerCapture(v.pointerId); }); canvas.addEventListener('pointermove', v => { if (px != null) { api.turn((px - v.clientX) * .5); px = v.clientX; } });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => px = null);
+  return api;
+}
