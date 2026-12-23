@@ -326,6 +326,8 @@ hund:{n:'Herabschauender Hund',c:'Mobilität',m:'Beinrückseite, Schultern',t:['
 const W=[
 {id:'klassiker',n:'Der Klassiker',s:'Der bekannte Zirkel für den ganzen Körper',x:['hampel','wandsitz','liege','crunch','stufe','knie','dips','plank','knielauf','ausfall','liegerot','seit']},
 {id:'einstieg',n:'Sanfter Einstieg',s:'Ohne Sprünge, gut für die ersten Wochen',x:['armkreis','knie','bruecke','boxen','crunch','waden','vier','seitaus','plank','wandsitz','superman','kind']},
+{id:'nacken',n:'Nacken und Haltung',s:'Mit Band, gegen langes Sitzen',x:['armkreis','kopf','bandzieh','yheben','seitheb','vier','rudern','kopf','bandzieh','yheben','nackseit','dreher']},
+{id:'ruecken',n:'Starker Rücken',s:'Mit Band, die ganze Rückseite',x:['katze','rudern','bruecke','superman','vorrud','kreuz','bandzieh','rplank','vorrud','kreuz','superman','kind']},
 {id:'bauch',n:'Bauch und Rumpf',s:'Stabile Mitte, vorn, seitlich und hinten',x:['crunch','plank','rad','vier','beinheben','seit','berg','superman','crunch','bruecke','rad','plank']},
 {id:'beine',n:'Beine und Po',s:'Kniebeugen, Schritte und Brücke',x:['knie','ausfall','bruecke','waden','seitaus','wandsitz','stufe','sprung','bruecke','ausfall','waden','knie']},
 {id:'ober',n:'Arme und Schultern',s:'Drücken, stützen, boxen',x:['armkreis','liege','dips','boxen','plank','superman','liegerot','dips','berg','liege','boxen','seit']},
@@ -423,7 +425,8 @@ const views=new Map();                      // Element -> {id,o}
 function animate(el,id,o={}){views.set(el,{id,o});if(!stage3)el.innerHTML=`<img class="poster" src="${pic(id)}" alt="${E[id]?esc(E[id].n):'Muskelkarte'}">`}
 function active(){const d=document.getElementById('dfig');if(dlg.open)return d;if(!$('play').hidden)return $('stage');return['hfig','mfig'].map($).find(e=>e.offsetParent&&e.getBoundingClientRect().bottom>40&&e.getBoundingClientRect().top<innerHeight)}
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const busy=view&&view.id=='stage';if(!stage3||document.hidden||now-last<(busy?12:28))return;const dt=Math.min(100,now-last)/1000;last=now;
+let lag=0,lagN=0;                           // Bildrate im Training, unter etwa 22 Bildern je Sekunde wird gröber gerechnet
+function frame(now){requestAnimationFrame(frame);const busy=view&&view.id=='stage';if(!stage3||document.hidden||now-last<(busy?12:28))return;const dt=Math.min(100,now-last)/1000;last=now;if(busy&&!T?.paused){lag+=dt;if(++lagN==90){if(lag>4)stage3.ease();lag=lagN=0}}
  const el=active(),v=el&&views.get(el);if(!v)return;const same=view==el&&cv.parentNode==el;if(!same){el.replaceChildren(cv);view=el}cv.setAttribute('aria-label',E[v.id]?.n||'Muskelkarte, zum Drehen wischen');
  stage3.speed=v.o.slow||1;stage3.show(v.id,{...v.o,life:still?0:1,soft:busy&&same}).render(busy&&T?.paused?0:dt*(still?.5:1))}
 let L3=null,worn='';                          // Baukasten fürs Aussehen und das zuletzt angezogene
@@ -514,7 +517,7 @@ const TABS=[['training','Heute','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['programme','Pr
 $('tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
 let vt='muskeln',tab='training',cat='Alle',cm=new Date();cm.setDate(1);
 function go(t,top=true){tab=t;for(const x of[...TABS.map(x=>x[0]),'einstellungen'])$('t-'+x).hidden=x!=t;document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(top)scrollTo(0,0);render()}
-const PIC={klassiker:5,einstieg:6,bauch:2,beine:1,ober:1,cardio:5,leise:3,mobil:4};
+const PIC={nacken:2,ruecken:4,klassiker:5,einstieg:6,bauch:2,beine:1,ober:1,cardio:5,leise:3,mobil:4};
 const row=w=>`<button class="row" data-w="${esc(w.id)}"><div class="mini">${stillOf(w.x[0])}</div><div><b>${esc(w.n)}</b><span>${meta(w)}</span></div></button>`;
 const tile=(attr,img,t,s,cls='',end='')=>`<button class="tile ${cls}" ${attr}><div class="mini">${stillOf(img)}</div><div><b>${t}</b><span>${s}</span></div>${end}</button>`;
 const chkDue=()=>{const l=checks().at(-1);return!l||Date.now()-l.t>28*864e5};
@@ -540,7 +543,7 @@ function render(){
   $('exlist').innerHTML=Object.entries(E).filter(([k,e])=>!e.v&&!noBar(k)&&(cat=='Alle'||e.c==cat)).map(([id,e])=>`<button data-e="${id}">${stillOf(id)}<b>${e.n}</b><span>${e.m}${D.set.out.includes(id)?'<br>Wird nicht vorgeschlagen':''}</span></button>`).join('')}
  if(tab=='verlauf'){for(const b of $('vt').children)b.setAttribute('aria-pressed',b.dataset.vt==vt);for(const k of['muskeln','staerke','erfolge'])$('v-'+k).hidden=k!=vt;const s=ses(),wo=s.filter(x=>x.w!='pause'),m=sets7(),heat=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,Math.min(1,v/10)])),val=MUS.map(([n,k])=>[n,Math.max(...k.split(' ').map(x=>m[x]||0))]),low=val.filter(v=>v[1]<3).map(v=>v[0]);
   if(vt=='muskeln')animate($('mfig'),'body',{heat,spin:still?0:16});$('mtext').textContent=!Object.keys(m).length?'Nach dem ersten Training leuchten hier die Muskeln, die dran waren.':low.length?c.week<GOAL?`Diese Muskeln waren dran. Noch offen diese Woche: ${low.slice(0,3).join(', ')}.`:`Diese Muskeln waren dran. Zuletzt wenig: ${low.slice(0,3).join(', ')}.`:'Alles war dran. Starke sieben Tage.';
-  const GO={Nacken:'pause',Schultern:'ober',Brust:'ober',Arme:'ober',Bauch:'bauch',Po:'beine',Oberschenkel:'beine',Waden:'beine','Unterer Rücken':'bauch','Oberer Rücken':'bisher'},gx=c.week>=GOAL&&low.length&&Object.keys(m).length&&find(GO[low[0]]);$('mgo').hidden=!gx;if(gx){$('mgo').dataset.w=gx.id;$('mgo').textContent=`Passt dazu: ${gx.n}`}
+  const GO={Nacken:'nacken',Schultern:'ober',Brust:'ober',Arme:'ober',Bauch:'bauch',Po:'beine',Oberschenkel:'beine',Waden:'beine','Unterer Rücken':'ruecken','Oberer Rücken':'ruecken'},gx=c.week>=GOAL&&low.length&&Object.keys(m).length&&find(GO[low[0]]);$('mgo').hidden=!gx;if(gx){$('mgo').dataset.w=gx.id;$('mgo').textContent=`Passt dazu: ${gx.n}`}
   $('muslist').innerHTML=val.map(v=>`<div>${v[0]}<i style="--w:${Math.min(100,v[1]*10)}%"></i><b>${Math.round(v[1])}</b></div>`).join('');
   $('stats').innerHTML=[[wo.length,wo.length==1?'Training':'Trainings'],[Math.round(s.reduce((a,x)=>a+x.sec,0)/60),'Minuten'],[c.n,c.n==1?'Woche in Serie':'Wochen in Serie']].map(x=>`<div><b class="num">${x[0]}</b><span>${x[1]}</span></div>`).join('');
   const old=wo.length?Math.round((monday()-monday(fromDay(wo.at(-1).d)))/6048e5)+1:1,len=Math.max(4,Math.min(8,old)),wk=Array.from({length:len},(_,i)=>{const d=monday();d.setDate(d.getDate()-7*(len-1-i));const e=new Date(d);e.setDate(e.getDate()+7);return{d,m:Math.round(s.filter(x=>{const t=fromDay(x.d);return t>=d&&t<e}).reduce((a,x)=>a+x.sec,0)/60)}}),mx=Math.max(60,...wk.map(x=>x.m));
@@ -652,10 +655,13 @@ function phase(ph,dur){T.ph=ph;T.left=T.dur=dur;T.said=-1;T.half=false;T.hey=0;c
  if(ph=='rest'){const q=T.x[T.i],sec=x=>x.b.split(',')[0],n='n_'+q.e;
   if(q.g)say({60:'runde1',120:'runde2',300:'runde5'}[dur]||'runde');else if(!T.i){const b=ses()[0];say(...(b&&Date.now()-b.t>6*864e5?['wieder']:[]),'s_'+q.e)}else if(sec(q)!=sec(T.x[T.i-1]))say(...({Hauptteil:['haupt'],'Nacken und Rücken':['nacken'],Dehnen:['dehnen']}[sec(q)]||[]),...(T.st[base(q.e)]>0&&!soft(q)?((T.told??={})[base(q.e)]=1,['schwerer']):[]),n);else if(T.x[T.i-1].q&&!T.asked){T.asked=1;say('frage',n)}else if(T.st[base(q.e)]>0&&!soft(q)&&!(T.told??={})[base(q.e)]){T.told[base(q.e)]=1;say('schwerer',n)}else between(T.i,n)}
  else{beep(1320,.35);say('los')}paint()}
+// Heißt es „zwei Sekunden halten“ (Stufe oder Phase 4), macht der Trainer die Pause sichtbar mit. Stelle = stärkste Haltung der Übung
+let peak=null;import('./3d/moves.js').then(m=>peak=m.STILL).catch(()=>{});
+function holdAt(q,n){const b=base(q.e);if(!peak?.[b]||soft(q)||HOLD.includes(b)||E[b].c=='Ausdauer')return null;const h=n>0&&/(zwei|drei) Sekunden (halten|offen)/.exec(hint(b,n)),p4=T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==3;return h||p4?{at:['deadbug','tap','ausfall'].includes(b)?[peak[b],peak[b]+.5]:[peak[b]],s:h?.[1]=='drei'?3:2}:null}
 function paint(){const e=E[T.x[T.i].e],rest=T.ph=='rest';$('play').className=rest?'rest':'';
  left();$('pname').textContent=(rest?'Gleich: ':'')+e.n;const z=rest&&T.x[T.i-1]?.q&&!T.x[T.i].g?T.x[T.i-1].e:'',n=T.st[base(T.x[T.i].e)]||0,hi=soft(T.x[T.i])?'':hint(T.x[T.i].e,n);ask(z);$('pcue').hidden=!!z&&!hi;$('pcue').textContent=hi&&!(rest&&T.x[T.i].g)&&(rest||n)?(n>0?`Stufe ${n+1}: `:'Leichter: ')+hi:rest&&T.x[T.i].g?'Runde geschafft. Trink etwas. Mit der Taste rechts geht es früher weiter.':rest?e.t[0]:e.side?'Zur Halbzeit die Seite wechseln. '+e.t[1]:e.t[1];
  $('pp').innerHTML=T.paused?PLAY:PAUSE;$('pp').setAttribute('aria-label',T.paused?'Weiter':'Pause');
- animate($('stage'),T.x[T.i].e,{flip:!!T.half,pad:.12,low:.07,mood:rest?0:1,slow:T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==1&&!soft(T.x[T.i])&&e.c!='Ausdauer'?.7:1,...(D.set.mus?heatView(T.x[T.i].e):{})});$('mus').setAttribute('aria-pressed',!!D.set.mus);
+ animate($('stage'),T.x[T.i].e,{flip:!!T.half,pad:.12,low:.07,mood:rest?0:1,hold:holdAt(T.x[T.i],n),slow:T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==1&&!soft(T.x[T.i])&&e.c!='Ausdauer'?.7:1,...(D.set.mus?heatView(T.x[T.i].e):{})});$('mus').setAttribute('aria-pressed',!!D.set.mus);
  const nx=T.x[T.i+(rest?0:1)];$('then').innerHTML=rest?`<span>${T.x[T.i].w} Sekunden Übung</span>`:nx?`${stillOf(nx.e)}<span>Danach ${E[nx.e].n}</span>`:'<span>Letzte Übung, dann hast du es geschafft</span>';num()}
 // Frage nach der letzten Runde einer Kraftübung: Wie viel wäre noch gegangen?
 const tri=(id,v,a)=>`<div class="tri">${ASK(id).map((t,i)=>`<button ${a}="${base(id)}" data-v="${i}" aria-pressed="${v===i}">${t}</button>`).join('')}</div>`;

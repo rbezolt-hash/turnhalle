@@ -44,7 +44,7 @@ function rubber() {
   x.fillStyle = '#2c2c2f'; x.fillRect(0, 0, n, n);
   for (let i = 0; i < 2600; i++) { const v = rnd(); x.fillStyle = v < .5 ? '#232326' : v < .93 ? '#37373b' : '#6a6b72'; const r = 1 + rnd() * 2.2; x.fillRect(rnd() * n, rnd() * n, r, r * (.6 + rnd() * .8)); }
   x.fillStyle = '#161618'; x.fillRect(0, 0, n, 3); x.fillRect(0, 0, 3, n); x.fillStyle = '#3a3a3e'; x.fillRect(3, 3, n, 1.5); x.fillRect(3, 3, 1.5, n);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = 1000 /* RepeatWrapping */; t.repeat.set(18, 18); t.anisotropy = 16; return t;
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = 1000 /* RepeatWrapping */; t.repeat.set(18, 18); t.anisotropy = 4; return t;
 }
 // Graustufe als Deckkraft: f(u, v) liefert 0 bis 1
 function fade(w, h, f) { const t = shade(w, h, [0, 0, 0], [255, 255, 255], f); t.colorSpace = '' /* keine Farbe, nur Werte */; return t; }
@@ -82,22 +82,25 @@ export async function createStage(canvas, base, look) {
   // Stimmung: 0 neutral, 1 Übung läuft (Studio leuchtet orange), 2 Jubel (pulsiert). Wechselt weich
   let mood = 0, now = 0; const C = (a, b) => [new T.Color(a), new T.Color(b)], cTube = C('#fff6ee', '#ff6a3d'), cGlow = C('#ffffff', '#ffb59c'), cRim = C('#ffd9c8', '#ff5a2c');
   const tint = dt => { const to = mood == 2 ? .72 + .28 * Math.sin(clock * 6) : mood; now += (to - now) * Math.min(1, dt * (mood == 2 ? 9 : 2.6)); const u = room.userData; u.tube.color.lerpColors(...cTube, now); for (const m of u.soft) m.color.copy(u.tube.color); u.glow.color.lerpColors(...cGlow, now); rims[1].color.lerpColors(...cRim, now); rims[1].intensity = 1 + 2.2 * now; };
-  const cam = new T.PerspectiveCamera(26, 1, .1, 40); let id = null, e, f, t = 0, props = null, drag = 0, W = 0, H = 0, flip = false, pad = 0, low = 0, az, spin = 0, px = null, life = 0, clock = 0, since = 9, soft = null, turned = 0, zoom = 0, near = 0;
-  const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w != W || h != H) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return true; };
+  const cam = new T.PerspectiveCamera(26, 1, .1, 40); let id = null, e, f, t = 0, props = null, drag = 0, W = 0, H = 0, flip = false, pad = 0, low = 0, az, spin = 0, px = null, life = 0, clock = 0, since = 9, soft = null, turned = 0, zoom = 0, near = 0, hold = null, wait = 0, sharp = 1;
+  const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w != W || h != H) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * sharp); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return true; };
   const api = {
     speed: 1, wear,
     // flip zeigt die Übung spiegelverkehrt (andere Körperseite), pad und low halten oben und unten Platz für Text frei
     // az überschreibt die Blickrichtung,
     // heat {Muskel: 0 bis 1} färbt Muskeln ein, spin dreht die Figur langsam (Grad je Sekunde)
+    // hold {at: [Anteile der Bewegung], s: Sekunden} hält dort kurz an
     // life 0 bis 1: Atmung, Blinzeln, feines Schwanken und ruhige Kamerafahrt; soft blendet beim Wechsel der Übung kurz ab
     show(n, o = {}) { const m = !!o.flip; if (o.soft && id && (n != id || m != flip)) { if (!soft) soft = { t: 0 }; soft.n = n; soft.o = { ...o, soft: 0 }; return api; } if (soft) { soft = null; canvas.style.opacity = 1; }
-      pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; mood = o.mood || 0; if (!life) now = mood; if (!life) zoom = near;
-      if (n != id || m != flip) { if (n != id) { t = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; f = clip(m ? e.keys.map(([a, p]) => [a, mirror(p)]) : e.keys, e.len); } return api; },
+      pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; mood = o.mood || 0; hold = o.hold; if (!life) now = mood; if (!life) zoom = near;
+      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; f = clip(m ? e.keys.map(([a, p]) => [a, mirror(p)]) : e.keys, e.len); } return api; },
+    // Kommt das Gerät nicht mit, rechnet die Bühne etwas gröber
+    ease() { if (sharp > .6) { sharp *= .82; W = 0; } },
     dispose() { r.dispose(); r.forceContextLoss(); },
     has: n => !!EX[n], turn(d) { drag += d; }, at(x) { t = x; }, get len() { return e.len; },
     render(dt) { if (!e || !fit()) return;
       if (soft) { soft.t += dt || .016; canvas.style.opacity = Math.max(0, 1 - soft.t / .13); if (soft.t > .13) { const { n, o } = soft; soft = null; api.show(n, o); turned = .0001; } } else if (turned) { turned += dt || .016; canvas.style.opacity = Math.min(1, turned / .22); if (turned > .22) turned = 0; }
-      clock += dt; since += dt; tint(dt); t += dt * api.speed * (1 + life * .05 * Math.sin(clock * .53)); if (px == null) drag += dt * spin; rig.pose(living(f, e.len, t, clock, life)); spots.userData.tick(rig); shared.uBreath.value = life ? breathOf(clock) * life : 0; shared.uBlink.value = life ? blinkOf(clock) : 0; me.clothes.tick(dt); zoom += (near - zoom) * Math.min(1, dt * 5); if (props.userData.tick) { root.updateMatrixWorld(true); props.userData.tick(rig); }
+      clock += dt; since += dt; tint(dt); { let go = dt * api.speed * (1 + life * .05 * Math.sin(clock * .53)); if (hold && wait > 0) { wait -= dt; go = 0; } else if (hold) for (const p of hold.at) { const d = (p - (t / e.len) % 1 + 1) % 1 * e.len; if (d > 1e-4 && d <= go) { go = d; wait = hold.s; } } t += go; } if (px == null) drag += dt * spin; rig.pose(living(f, e.len, t, clock, life)); spots.userData.tick(rig); shared.uBreath.value = life ? breathOf(clock) * life : 0; shared.uBlink.value = life ? blinkOf(clock) : 0; me.clothes.tick(dt); zoom += (near - zoom) * Math.min(1, dt * 5); if (props.userData.tick) { root.updateMatrixWorld(true); props.userData.tick(rig); }
       const a = ((flip ? -(az ?? e.az) : az ?? e.az) + drag + life * 5 * Math.sin(clock * .21)) * Math.PI / 180, z = zoom * zoom * (3 - 2 * zoom), L = [e.look[0], e.look[1] + (1.615 - e.look[1]) * z, e.look[2]], tan = Math.tan(cam.fov * Math.PI / 360), mixz = (p, q) => p + (q - p) * z, tall = mixz(e.tall || 2.1, .44) / (1 - pad - low), D = Math.max(tall / 2 / tan, mixz(e.wide || 1.5, .34) / 2 / tan / cam.aspect) * (1 + life * .07 * Math.exp(-since * 2.4)) + .5;
       const y = L[1] + D * tan * (pad - low); cam.position.set(L[0] + Math.sin(a) * D, y + ((e.el ?? .5) + life * .09 * Math.sin(clock * .17)) * D / 4.5, L[2] + Math.cos(a) * D); cam.lookAt(L[0], y, L[2]); for (const [w, x, z] of room.userData.walls) w.visible = cam.position.x * x + cam.position.z * z < 1.5; r.render(s, cam); }
   };

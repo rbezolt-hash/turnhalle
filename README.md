@@ -23,6 +23,7 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 
 - Plan: `PHASES` und `planW`. Die Kurzfassung (`plan…-k`) hat eine Runde und zählt als Plantraining.
 - Stufen: `UP` nennt je Übung die schwereren Ausführungen. Nach der letzten Runde fragt die App, wie viel noch ging (0 nichts, 1 ein bis drei, 2 vier oder mehr). Die Antworten liegen als `r` am Training, `steps` rechnet daraus die Stufen. Eine 2 hebt an, zwei Nullen hintereinander senken.
+- Bei „zwei Sekunden halten“ hält auch der Trainer an (`holdAt`, `hold` in `3d/stage.js`). Ruckelt das Gerät, rechnet die Bühne gröber (`ease`).
 - `WHY` enthält die Texte und Quellen der Seite „Warum das wirkt“.
 
 ## Motivation
