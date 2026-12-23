@@ -176,6 +176,8 @@ dialog ul{padding-left:20px;margin:12px 0}dialog li{margin:6px 0}
 @media(max-height:620px){.panel p{display:none}.panel .num{font-size:72px}}
 @media(orientation:landscape) and (max-height:500px){#play{display:grid;grid-template-columns:1fr 1fr}#pos{display:none}.panel{display:grid;align-content:center;margin:0;border-radius:0;padding-top:64px}}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(98px + var(--safe-b));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:4px 6px 4px 18px;display:flex;align-items:center;justify-content:space-between;z-index:30;min-height:52px;font-weight:550}
+body:has(#play:not([hidden])) #toast{bottom:auto;top:calc(84px + var(--safe-t))}
+#then button{background:#34373d;border-radius:14px;padding:0 16px;min-height:44px;font-weight:650}
 #toast button{font-weight:700;padding:0 14px;color:#b8290a}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -655,7 +657,7 @@ const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<
 function begin(id,res){const f=res?.w||find(id);if(!f)return;const x=res?.x||items(f);if(!x.length)return;if(dlg.open)dlg.close();
  T={w:{id:f.id,n:f.n,p:f.p},x,i:0,ph:'rest',left:8,dur:8,paused:false,sec:0,said:-1,st:steps().st,r:{...res?.r}};
  $('play').hidden=false;document.body.style.overflow='hidden';$('segs').innerHTML=T.x.map(()=>'<i></i>').join('');
- if(res){Object.assign(T,{i:res.i,ph:res.ph,left:res.left,dur:res.dur,sec:res.sec,gs:res.gs||0,paused:true});paint();return}
+ if(res){Object.assign(T,{i:res.i,ph:res.ph,left:res.left,dur:res.dur,sec:res.sec,gs:res.gs||0,paused:true});paint();toast('Du machst weiter, wo du aufgehört hast.','OK');return}
  awake(true);phase('rest',8)}
 function phase(ph,dur){T.ph=ph;T.left=T.dur=dur;T.said=-1;T.half=false;T.hey=0;const e=E[T.x[T.i].e];
  if(ph=='rest'){const q=T.x[T.i],sec=x=>x.b.split(',')[0],n='n_'+q.e;
@@ -668,7 +670,7 @@ function paint(){const e=E[T.x[T.i].e],rest=T.ph=='rest';$('play').className=res
  left();$('pname').textContent=(rest?'Gleich: ':'')+e.n;const z=rest&&T.x[T.i-1]?.q&&!T.x[T.i].g?T.x[T.i-1].e:'',n=T.st[base(T.x[T.i].e)]||0,hi=soft(T.x[T.i])?'':hint(T.x[T.i].e,n);ask(z);$('pcue').hidden=!!z&&!hi;$('pcue').textContent=hi&&!(rest&&T.x[T.i].g)&&(rest||n)?(n>0?`Stufe ${n+1}: `:'Leichter: ')+hi:rest&&T.x[T.i].g?'Runde geschafft. Trink etwas. Mit der Taste rechts geht es früher weiter.':rest?e.t[0]:e.side?'Zur Halbzeit die Seite wechseln. '+e.t[1]:e.t[1];
  $('pp').innerHTML=T.paused?PLAY:PAUSE;$('pp').setAttribute('aria-label',T.paused?'Weiter':'Pause');
  animate($('stage'),T.x[T.i].e,{flip:!!T.half,pad:.12,low:.07,mood:rest?0:1,hold:holdAt(T.x[T.i],n),slow:T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==1&&!soft(T.x[T.i])&&e.c!='Ausdauer'?.7:1,...(D.set.mus?heatView(T.x[T.i].e):{})});$('mus').setAttribute('aria-pressed',!!D.set.mus);
- const nx=T.x[T.i+(rest?0:1)];$('then').innerHTML=rest?`<span>${T.x[T.i].w} Sekunden Übung</span>`:nx?`${stillOf(nx.e)}<span>Danach ${E[nx.e].n}</span>`:'<span>Letzte Übung, dann hast du es geschafft</span>';num()}
+ const nx=T.x[T.i+(rest?0:1)];$('then').innerHTML=rest?`<span>${T.x[T.i].w} Sekunden Übung</span><button data-mehr aria-label="Pause um 15 Sekunden verlängern">+15 s Pause</button>`:nx?`${stillOf(nx.e)}<span>Danach ${E[nx.e].n}</span>`:'<span>Letzte Übung, dann hast du es geschafft</span>';num()}
 // Frage nach der letzten Runde einer Kraftübung: Wie viel wäre noch gegangen?
 const tri=(id,v,a)=>`<div class="tri">${ASK(id).map((t,i)=>`<button ${a}="${base(id)}" data-v="${i}" aria-pressed="${v===i}">${t}</button>`).join('')}</div>`;
 function ask(id){$('ask').hidden=!id;$('then').hidden=!!id;if(!id)return;$('ask').firstChild.textContent=`${E[E[id].v||id].n}: Wie viel ging noch?`;$('ask').lastChild.innerHTML=tri(id,T.r[base(id)],'data-fb')}
@@ -717,6 +719,8 @@ function sparks(c,box){const w=c.width=box.clientWidth,h=c.height=box.clientHeig
  requestAnimationFrame(function go(q){if(!c.isConnected)return;const d=Math.min(.05,(q-l)/1000);l=q;x.clearRect(0,0,w,h);for(const p of P){p.t+=d;if(p.t<0)continue;p.v+=190*d;p.x+=p.u*d;p.y+=p.v*d;x.globalAlpha=Math.max(0,1-p.t/2.2);x.strokeStyle=p.c;x.lineWidth=p.s;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.u*.03,p.y-p.v*.03);x.stroke()}if(q-t0<4200)requestAnimationFrame(go);else x.clearRect(0,0,w,h)})}
 $('mus').onclick=()=>{D.set.mus=!D.set.mus;saveSet();if(T)paint()};
 $('pp').onclick=()=>pause(!T.paused);
+// Kurz länger verschnaufen. Die Zeit zählt zur Dauer des Trainings, bei der Rundenpause rechnet next() sie selbst aus
+$('then').onclick=e=>{if(!e.target.closest('[data-mehr]')||T?.ph!='rest')return;T.left+=15;T.dur=Math.max(T.dur,T.left);if(!T.x[T.i].g)T.gs=(T.gs||0)+15;T.said=-1;num();left();keep()};
 $('skip').onclick=()=>{if(T)next()};
 $('back').onclick=()=>{if(!T)return;if(T.ph=='rest'&&T.i>0)T.i--;phase('work',T.x[T.i].w)};
 // Ab der Hälfte zählt auch ein vorzeitig beendetes Training, gewertet wird nur, was wirklich gemacht wurde
