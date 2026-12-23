@@ -719,7 +719,9 @@ $('mus').onclick=()=>{D.set.mus=!D.set.mus;saveSet();if(T)paint()};
 $('pp').onclick=()=>pause(!T.paused);
 $('skip').onclick=()=>{if(T)next()};
 $('back').onclick=()=>{if(!T)return;if(T.ph=='rest'&&T.i>0)T.i--;phase('work',T.x[T.i].w)};
-$('quit').onclick=()=>{pause(true);open('<div class="in"><h2>Training beenden?</h2><p class="mute">Ein abgebrochenes Training wird nicht gezählt.</p><div class="foot"><button class="sec" data-quit>Beenden</button><button class="go" data-resume>Weiter</button></div></div>')};
+// Ab der Hälfte zählt auch ein vorzeitig beendetes Training, gewertet wird nur, was wirklich gemacht wurde
+const halfDone=()=>T.sec>=T.x.reduce((a,q)=>a+q.w,0)*.5,doneX=()=>T.x.slice(0,T.i+(T.ph=='work'&&T.left<T.dur/2?1:0));
+$('quit').onclick=()=>{pause(true);open(halfDone()?'<div class="in"><h2>Für heute genug?</h2><p class="mute">Du hast schon mehr als die Hälfte geschafft. Das zählt als Training.</p><div class="foot"><button class="sec" data-count>Werten</button><button class="go" data-resume>Weiter</button></div><button data-quit class="mute" style="width:100%;margin-top:6px">Ohne Wertung beenden</button></div>':'<div class="in"><h2>Training beenden?</h2><p class="mute">Ein abgebrochenes Training wird nicht gezählt.</p><div class="foot"><button class="sec" data-quit>Beenden</button><button class="go" data-resume>Weiter</button></div></div>')};
 // Beim Wechsel in eine andere App pausiert das Training; nur die lange Pause zwischen den Runden läuft nach der Uhr weiter
 document.addEventListener('visibilitychange',()=>{if(!T||T.over)return;if(document.hidden){if(T.paused)return;if(T.ph=='rest'&&T.x[T.i].g){T.until=Date.now()+T.left*1000;keep()}else pause(true)}
  else if(T.until){T.left=Math.max(10,(T.until-Date.now())/1000);T.until=0;tk=performance.now();ac?.resume();awake(true);num()}});
@@ -767,7 +769,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.mv){const i=+d.mv;[ed.x[i-1],ed.x[i]]=[ed.x[i],ed.x[i-1]];sel()}else if(d.out){ed.x.splice(+d.out,1);sel()}
  else if('save'in d){if(!ed.x.length){$('sel').firstChild.textContent='Bitte mindestens eine Übung antippen.';return}ed.n=ed.n.trim()||'Mein Training';const i=D.own.findIndex(o=>o.id==ed.id);i<0?D.own.push(ed):D.own[i]=ed;saveSet();render();showW(ed.id)}
  else if(d.del){const s=D.ses.find(x=>x.id==d.del);s.del=true;s.u=1;store();push();render();toast('Training gelöscht','Rückgängig',()=>{delete s.del;s.u=1;store();push();render()})}
- else if('quit'in d){dlg.close();leave()}else if('resume'in d){dlg.close();pause(false)}});
+ else if('quit'in d){dlg.close();leave()}else if('count'in d){T.x=doneX();finish()}else if('resume'in d){dlg.close();pause(false)}});
 
 /* ---------- Sicherung und Offline-Betrieb ---------- */
 const inClaude=!!window.claude?.use;$('exp').hidden=inClaude;if(!inClaude)$('sync').textContent='Nur auf diesem Gerät. Sichere ab und zu eine Kopie.';
