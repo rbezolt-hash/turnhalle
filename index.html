@@ -378,8 +378,8 @@ vorrud:['Das Band eine Handbreit kürzer greifen.','Oben zwei Sekunden halten.',
 bandzieh:['Das Band enger greifen.','Außen zwei Sekunden halten.','Das Band doppelt nehmen oder ein stärkeres nehmen.'],
 kreuz:['Das Band eine Handbreit kürzer greifen.','Mit breiterem Stand auf dem Band stehen, das macht es strammer.','Das Band doppelt nehmen oder ein stärkeres nehmen.'],
 knie:['Unten zwei Sekunden halten.','Unten halb hoch, wieder tief, dann ganz aufstehen.','Mit den Füßen auf dem Band stehen und die Enden an den Schultern halten.'],
-ausfall:['Unten zwei Sekunden halten.','Unten einmal nachfedern, dann erst hochdrücken.','Das Band unter den vorderen Fuß legen und die Enden an den Schultern halten.'],
-bul:['Unten zwei Sekunden halten.','Unten einmal nachfedern, dann erst hochdrücken.','Das Band unter den vorderen Fuß legen und die Enden an den Schultern halten.'],
+ausfall:['Unten zwei Sekunden halten.','Unten halb hoch, wieder tief, dann ganz hochdrücken.','Das Band unter den vorderen Fuß legen und die Enden an den Schultern halten.'],
+bul:['Unten zwei Sekunden halten.','Unten halb hoch, wieder tief, dann ganz hochdrücken.','Das Band unter den vorderen Fuß legen und die Enden an den Schultern halten.'],
 stufe:['Oben das freie Knie bis auf Hüfthöhe ziehen.','Drei Sekunden lang absenken.','Das hintere Bein gar nicht mehr abstoßen lassen.'],
 bruecke:['Oben zwei Sekunden halten.','Die Füße weiter weg vom Po aufstellen.','Die Fersen auf einen festen Stuhl legen.'],
 einbein:['Oben zwei Sekunden halten.','Den Fuß weiter weg vom Po aufstellen.','Die Ferse auf einen festen Stuhl legen.'],
@@ -389,6 +389,9 @@ plank:['Bauch, Po und Beine so fest anspannen, wie du kannst.','Die Ellenbogen e
 seit:['Das obere Bein anheben und halten.','Die Hüfte langsam senken und wieder heben.'],
 deadbug:['Gestreckt zwei Sekunden halten.','Beide Beine zugleich strecken, der Rücken bleibt am Boden.'],
 beinheben:['Kurz vor dem Boden zwei Sekunden halten.','Oben zusätzlich die Hüfte vom Boden heben.'],
+yheben:['Oben drei Sekunden halten.','In jede Hand eine kleine Wasserflasche nehmen.'],
+seitheb:['Oben zwei Sekunden halten.','Das Band eine Handbreit kürzer greifen.'],
+vier:['Gestreckt zwei Sekunden halten.','Hand und Knie zwischen den Wiederholungen nicht mehr absetzen.'],
 tap:['Die Füße enger zusammenstellen.','Die Hand zwei Sekunden an der Schulter lassen.'],
 waden:['Oben zwei Sekunden halten.','Auf einem Bein stehen, nach der Hälfte wechseln.'],
 knielauf:['Die Knie bis über Hüfthöhe ziehen.','Schneller werden und die Arme kräftig mitnehmen.'],
@@ -478,7 +481,7 @@ function subst(x){x=x.map(id=>noBar(id)||id);const out=new Set(D.set.out),res=[]
  const ok=Object.keys(E).filter(k=>!out.has(k)&&!E[k].v&&!noBar(k)),same=ok.filter(k=>E[k].c==E[id].c),oth=ok.filter(k=>!['Mobilität','Ziehen'].includes(E[k].c)),free=l=>l.filter(k=>!x.includes(k)&&!res.includes(k)),near=l=>l.filter(k=>k!=res[i-1]&&k!=x[i+1]);
  const c=[free(same),free(oth),near(same),near(ok),ok].find(l=>l.length);if(c)res.push(c[0])});return res}
 // Ablauf als Liste: e Übung, w Dauer, p Pause davor, b Abschnitt
-function items(w){const o=[];if(w.b)for(const[n,x,r,t,p,g]of w.b){const y=subst(x);for(let i=0;i<r;i++)y.forEach((e,j)=>{const l=i&&!j&&g,z=o.at(-1);o.push({e,w:t,p:l||(z?.q?Math.max(p,15):p),b:r>1?`${n}, Runde ${i+1} von ${r}`:n,...(l?{g:1}:{}),...(n=='Hauptteil'&&i==r-1&&UP[base(e)]&&!(y[j+1]&&base(y[j+1])==base(e))?{q:1}:{})})})}
+function items(w){const o=[];if(w.b)for(const[n,x,r,t,p,g]of w.b){const y=subst(x);for(let i=0;i<r;i++)y.forEach((e,j)=>{const l=i&&!j&&g,z=o.at(-1);o.push({e,w:t,p:l||(z?.q?Math.max(p,15):p),b:r>1?`${n}, Runde ${i+1} von ${r}`:n,...(l?{g:1}:{}),...((n=='Hauptteil'||n=='Nacken und Rücken')&&i==r-1&&UP[base(e)]&&!(y[j+1]&&base(y[j+1])==base(e))?{q:1}:{})})})}
  else{const y=D.own.some(q=>q.id==w.id)?w.x:subst(w.x);const n=w.r||D.set.rounds;for(let i=0;i<n;i++)y.forEach((e,j)=>{const g=i&&!j&&w.g;o.push({e,w:D.set.work,p:g||D.set.rest,b:w.r>1?`Runde ${i+1} von ${n}`:'',...(g?{g:1}:{})})})}return o}
 // Eigenes Programm aus Speicher, Konto oder Sicherung übernehmen
 const ownOf=o=>({id:String(o.id),n:String(o.n),x:(o.x||[]).filter(e=>E[e]),...(o.r>1?{r:Math.min(9,+o.r),g:Math.max(0,Math.min(900,+o.g||0))}:{})});
@@ -657,7 +660,7 @@ function phase(ph,dur){T.ph=ph;T.left=T.dur=dur;T.said=-1;T.half=false;T.hey=0;c
  else{beep(1320,.35);say('los')}paint()}
 // Heißt es „zwei Sekunden halten“ (Stufe oder Phase 4), macht der Trainer die Pause sichtbar mit. Stelle = stärkste Haltung der Übung
 let peak=null;import('./3d/moves.js').then(m=>peak=m.STILL).catch(()=>{});
-function holdAt(q,n){const b=base(q.e);if(!peak?.[b]||soft(q)||HOLD.includes(b)||E[b].c=='Ausdauer')return null;const h=n>0&&/(zwei|drei) Sekunden (halten|offen)/.exec(hint(b,n)),p4=T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==3;return h||p4?{at:['deadbug','tap','ausfall'].includes(b)?[peak[b],peak[b]+.5]:[peak[b]],s:h?.[1]=='drei'?3:2}:null}
+function holdAt(q,n){const b=base(q.e);if(!peak?.[b]||soft(q)||HOLD.includes(b)||E[b].c=='Ausdauer')return null;const h=n>0&&/(zwei|drei) Sekunden (halten|offen)/.exec(hint(b,n)),p4=T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==3;return h||p4?{at:['deadbug','tap','ausfall','vier'].includes(b)?[peak[b],peak[b]+.5]:[peak[b]],s:h?.[1]=='drei'?3:2}:null}
 function paint(){const e=E[T.x[T.i].e],rest=T.ph=='rest';$('play').className=rest?'rest':'';
  left();$('pname').textContent=(rest?'Gleich: ':'')+e.n;const z=rest&&T.x[T.i-1]?.q&&!T.x[T.i].g?T.x[T.i-1].e:'',n=T.st[base(T.x[T.i].e)]||0,hi=soft(T.x[T.i])?'':hint(T.x[T.i].e,n);ask(z);$('pcue').hidden=!!z&&!hi;$('pcue').textContent=hi&&!(rest&&T.x[T.i].g)&&(rest||n)?(n>0?`Stufe ${n+1}: `:'Leichter: ')+hi:rest&&T.x[T.i].g?'Runde geschafft. Trink etwas. Mit der Taste rechts geht es früher weiter.':rest?e.t[0]:e.side?'Zur Halbzeit die Seite wechseln. '+e.t[1]:e.t[1];
  $('pp').innerHTML=T.paused?PLAY:PAUSE;$('pp').setAttribute('aria-label',T.paused?'Weiter':'Pause');
@@ -670,7 +673,7 @@ function ask(id){$('ask').hidden=!id;$('then').hidden=!!id;if(!id)return;$('ask'
 function left(){const x=T.x,s=Math.max(0,T.left)+(T.ph=='rest'?x[T.i].w:0)+x.slice(T.i+1).reduce((a,q)=>a+q.w+q.p,0);$('pos').innerHTML=`${x[T.i].b.replace('Hauptteil, ','')||`Übung ${T.i+1} von ${x.length}`}<small>${s>=60?`noch ${Math.ceil(s/60)} Minuten`:'gleich geschafft'}</small>`}
 function num(){const c=Math.max(0,Math.ceil(T.left));$('pnum').textContent=c>99?mmss(c):c;$('panel').style.setProperty('--f',T.dur?Math.min(1,1-T.left/T.dur):0);[...$('segs').children].forEach((s,i)=>s.style.setProperty('--p',(i<T.i?100:i>T.i||T.ph=='rest'?0:100*(1-T.left/T.dur))+'%'))}
 // Anfeuern: kurze Zurufe, gesprochen und als Einblendung. Höchstens einer je Übung, nie beim Dehnen
-const CHEER={halb:'Halbzeit!',zehn:'Noch 10 Sekunden!',mitte:'Hälfte geschafft!',letzte:'Letzte Kraftübung!',schluss:'Letzte Übung!',lob:'Stark!'},soft=q=>/^(Aufw|Dehn|Nacken)/.test(q.b||'')||E[q.e].c=='Mobilität';
+const CHEER={halb:'Halbzeit!',zehn:'Noch 10 Sekunden!',mitte:'Hälfte geschafft!',letzte:'Letzte Kraftübung!',schluss:'Letzte Übung!',lob:'Stark!'},soft=q=>/^(Aufw|Dehn)/.test(q.b||'')||/^Nacken/.test(q.b||'')&&!UP[base(q.e)]||E[q.e].c=='Mobilität';
 function shout(t){const c=$('cheer');c.textContent=t;c.classList.add('on');clearTimeout(shout.h);shout.h=setTimeout(()=>c.classList.remove('on'),1900)}
 function cheer(k,...more){if(D.set.cheer===false)return more.length&&say(...more);shout(CHEER[k]);say(k,...more)}
 // Technik zum Mithören: welcher Hinweis zu welcher Übung passt

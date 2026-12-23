@@ -1,6 +1,6 @@
 // Offline-Betrieb: alles kommt aus dem Speicher. Eine neue Version (neue Nummer in CACHE) wird im Hintergrund
 // vollständig geladen und dann auf einmal ausgetauscht. So mischen sich nie alte und neue Dateien.
-const CACHE = 'turnhalle-25';
+const CACHE = 'turnhalle-26';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'fonts/archivo-latin-wdth-normal.woff2',
   ...['three.js', 'trainer.js', 'stage.js', 'muscles.js', 'life.js', 'moves.js', 'dress.js', 'info.json', 'male.glb', 'mask-male.jpg', 'female.glb', 'mask-female.jpg'].map(f => '3d/' + f), 'voice/index.json', 'voice/frau.mp3', 'voice/mann.mp3',
