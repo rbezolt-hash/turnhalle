@@ -648,6 +648,9 @@ function healthHelp(){open(`${X}<div class="in"><h1>Apple Health</h1><p class="m
 
 /* ---------- Trainingsablauf ---------- */
 let T=null;
+// Das laufende Training wird gemerkt. Beendet das iPhone die App im Hintergrund, geht es beim nächsten Öffnen dort weiter (bis zu drei Stunden lang)
+const RUN='turnhalle.lauf',keep=()=>{try{T&&!T.over?localStorage.setItem(RUN,JSON.stringify({...T,at:Date.now()})):localStorage.removeItem(RUN)}catch{}};
+function kept(){try{const r=JSON.parse(localStorage.getItem(RUN));if(r&&Date.now()-r.at<3*36e5&&r.w?.n&&Array.isArray(r.x)&&r.x.length&&r.x.every(q=>E[q.e])&&r.x[r.i]&&['rest','work'].includes(r.ph)&&r.left>=0){if(r.until)r.left=Math.max(10,(r.until-Date.now())/1000);return r}localStorage.removeItem(RUN)}catch{}}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z"/></svg>';
 function begin(id,res){const f=res?.w||find(id);if(!f)return;const x=res?.x||items(f);if(!x.length)return;if(dlg.open)dlg.close();
  T={w:{id:f.id,n:f.n,p:f.p},x,i:0,ph:'rest',left:8,dur:8,paused:false,sec:0,said:-1,st:steps().st,r:{...res?.r}};
@@ -657,7 +660,7 @@ function begin(id,res){const f=res?.w||find(id);if(!f)return;const x=res?.x||ite
 function phase(ph,dur){T.ph=ph;T.left=T.dur=dur;T.said=-1;T.half=false;T.hey=0;const e=E[T.x[T.i].e];
  if(ph=='rest'){const q=T.x[T.i],sec=x=>x.b.split(',')[0],n='n_'+q.e;
   if(q.g)say({60:'runde1',120:'runde2',300:'runde5'}[dur]||'runde');else if(!T.i){const b=ses()[0];say(...(b&&Date.now()-b.t>6*864e5?['wieder']:[]),'s_'+q.e)}else if(sec(q)!=sec(T.x[T.i-1]))say(...({Hauptteil:['haupt'],'Nacken und Rücken':['nacken'],Dehnen:['dehnen']}[sec(q)]||[]),...(T.st[base(q.e)]>0&&!soft(q)?((T.told??={})[base(q.e)]=1,['schwerer']):[]),n);else if(T.x[T.i-1].q&&!T.asked){T.asked=1;say('frage',n)}else if(T.st[base(q.e)]>0&&!soft(q)&&!(T.told??={})[base(q.e)]){T.told[base(q.e)]=1;say('schwerer',n)}else between(T.i,n)}
- else{beep(1320,.35);say('los')}paint()}
+ else{beep(1320,.35);say('los')}paint();keep()}
 // Heißt es „zwei Sekunden halten“ (Stufe oder Phase 4), macht der Trainer die Pause sichtbar mit. Stelle = stärkste Haltung der Übung
 let peak=null;import('./3d/moves.js').then(m=>peak=m.STILL).catch(()=>{});
 function holdAt(q,n){const b=base(q.e);if(!peak?.[b]||soft(q)||HOLD.includes(b)||E[b].c=='Ausdauer')return null;const h=n>0&&/(zwei|drei) Sekunden (halten|offen)/.exec(hint(b,n)),p4=T.w.p>=0&&WEEKS[Math.floor(T.w.p/3)].i==3;return h||p4?{at:['deadbug','tap','ausfall','vier'].includes(b)?[peak[b],peak[b]+.5]:[peak[b]],s:h?.[1]=='drei'?3:2}:null}
@@ -687,13 +690,13 @@ setInterval(()=>{const n=performance.now(),dt=(n-tk)/1000;tk=n;if(!T||T.paused||
  const e=E[T.x[T.i].e];if(T.ph=='work'&&e.side&&!T.half&&T.left<=T.dur/2){T.half=true;beep(660,.3);say('seite');paint()}
  if(T.ph=='work'&&T.dur>=30&&!T.hey&&!soft(T.x[T.i])){if(T.i%3==2&&!e.side&&TIP[base(T.x[T.i].e)]&&T.left<=T.dur*.72){T.hey=1;if(D.set.cheer!==false)say(TIP[base(T.x[T.i].e)])}else if(T.i%3==0&&T.left<=10.4&&T.left>9){T.hey=1;cheer('zehn')}else if(T.i%3==1&&!e.side&&T.left<=T.dur/2){T.hey=1;cheer('halb')}}
  if(T.left<=0)next();else num()},100);
-function pause(on){if(!T||T.over)return;T.paused=on;if(on)hush();else{wakeAudio();awake(true)}paint()}
-function leave(){T=null;$('play').hidden=true;document.body.style.overflow='';hush();awake(false);render()}
+function pause(on){if(!T||T.over)return;T.paused=on;if(on)hush();else{wakeAudio();awake(true)}paint();keep()}
+function leave(){T=null;keep();$('play').hidden=true;document.body.style.overflow='';hush();awake(false);render()}
 function finish(){
  T.over=true;const done=T.sec;
  if(done<T.x.reduce((a,q)=>a+q.w,0)*.5){leave();toast('Nicht gezählt: Mehr als die Hälfte wurde übersprungen.','OK');return}
  const T0=T.w.p,St0=steps().st,t=Date.now(),was=reached(chain()),L0=level(),R0=records(),W0=chain().week,brk=T.w.id=='pause',m=setsOf(T.x),X0=T.x.filter(q=>!/^(Aufw|Dehn)/.test(q.b||'')).length,total=Math.round(done+T.x.slice(1).reduce((a,q)=>a+(q.g?0:q.p),0)+(T.gs||0));
- D.ses.push({id:t.toString(36)+Math.random().toString(36).slice(2,6),t,d:day(),w:T.w.id,n:T.w.n,sec:total,...(T.w.p>=0?{p:T.w.p}:{}),m,...(Object.keys(T.r).length?{r:T.r}:{}),u:1});store();push();const sid=D.ses.at(-1).id,qs=[...new Map(T.x.filter(q=>q.q).map(q=>[base(q.e),1])).keys()];
+ D.ses.push({id:t.toString(36)+Math.random().toString(36).slice(2,6),t,d:day(),w:T.w.id,n:T.w.n,sec:total,...(T.w.p>=0?{p:T.w.p}:{}),m,...(Object.keys(T.r).length?{r:T.r}:{}),u:1});store();keep();push();const sid=D.ses.at(-1).id,qs=[...new Map(T.x.filter(q=>q.q).map(q=>[base(q.e),1])).keys()];
  const c=chain(),g=planNow(),x=planW(g.i),L=level(),R=records(),inPlan=T.w.p>=0,nb=reached(c).filter(b=>!was.includes(b)),name=T.w.n,pl=T.w.id.startsWith('plan')?1:'',full=!brk&&W0<GOAL&&c.week>=GOAL,up=L.n>L0.n,
   prev=Object.entries(R0.wk).filter(([k])=>k<day(monday())),rec=!brk&&prev.length>0&&R.week>Math.round(Math.max(...prev.map(x=>x[1])))&&Math.round(R0.wk[day(monday())]||0)<=Math.round(Math.max(...prev.map(x=>x[1])));
  const St1=steps().st,rise=Object.keys(St1).filter(k=>St1[k]>(St0[k]||0)).length;
@@ -718,8 +721,10 @@ $('skip').onclick=()=>{if(T)next()};
 $('back').onclick=()=>{if(!T)return;if(T.ph=='rest'&&T.i>0)T.i--;phase('work',T.x[T.i].w)};
 $('quit').onclick=()=>{pause(true);open('<div class="in"><h2>Training beenden?</h2><p class="mute">Ein abgebrochenes Training wird nicht gezählt.</p><div class="foot"><button class="sec" data-quit>Beenden</button><button class="go" data-resume>Weiter</button></div></div>')};
 // Beim Wechsel in eine andere App pausiert das Training; nur die lange Pause zwischen den Runden läuft nach der Uhr weiter
-document.addEventListener('visibilitychange',()=>{if(!T||T.over)return;if(document.hidden){if(T.paused)return;if(T.ph=='rest'&&T.x[T.i].g)T.until=Date.now()+T.left*1000;else pause(true)}
+document.addEventListener('visibilitychange',()=>{if(!T||T.over)return;if(document.hidden){if(T.paused)return;if(T.ph=='rest'&&T.x[T.i].g){T.until=Date.now()+T.left*1000;keep()}else pause(true)}
  else if(T.until){T.left=Math.max(10,(T.until-Date.now())/1000);T.until=0;tk=performance.now();ac?.resume();awake(true);num()}});
+// Ein Anruf oder Siri kann den Ton anhalten: beim nächsten Tippen geht er wieder an
+document.addEventListener('pointerup',()=>{if(ac&&ac.state!='running')ac.resume().catch(()=>{})});
 document.addEventListener('keydown',e=>{if(T&&!dlg.open&&e.code=='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();pause(!T.paused)}});
 
 /* ---------- Bedienung ---------- */
@@ -783,7 +788,7 @@ if(!inClaude&&location.protocol.startsWith('http')){const sw=navigator.serviceWo
  sw.register('sw.js').then(r=>{reg=r;seen=Date.now();if(had)r.update().catch(()=>{})}).catch(()=>{})}
  navigator.storage?.persist?.().catch(()=>{})}
 
-function boot(s){go(TABS.some(t=>t[0]==s?.tab)?s.tab:'training');if(s?.T?.x?.every(q=>E[q.e]))begin(null,s.T);requestAnimationFrame(frame);connect();setTimeout(start3d,50)}
+function boot(s){go(TABS.some(t=>t[0]==s?.tab)?s.tab:'training');const r=s?.T?.x?.every(q=>E[q.e])?s.T:kept();if(r)begin(null,r);requestAnimationFrame(frame);connect();setTimeout(start3d,50)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,T:T&&!T.over?T:null}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
