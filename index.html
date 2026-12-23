@@ -344,7 +344,7 @@ const MINE={id:'bisher',n:'Mein bisheriges Training',s:'Deine zehn Übungen, zwe
    k Wochen als [Sekunden Übung, Pause, 1 = leichte Woche], r Runden, h Übungen im Hauptteil je Training, z Nacken und Rücken [Sekunden, Anzahl] */
 const PLAN=[{id:'planA',n:'Rücken und Schultern',s:'Rücken, Schultern, Brust und Haltung'},{id:'planB',n:'Beine und Rumpf',s:'Beine, Po und eine stabile Mitte'},{id:'planC',n:'Ganzer Körper mit Puls',s:'Kraft und Ausdauer im Wechsel'}];
 const K4=[[30,10],[35,10],[40,10],[30,15,1]];
-// Bei drei Runden spart die leichte Woche nur eine Runde, die Übungszeit bleibt: So geht keine Kraft verloren (PMC10809978)
+// Bei drei Runden spart die leichte Woche nur eine Runde, die Übungszeit bleibt. Eine ganze Woche Pause kostete in PMC10809978 etwas Kraft
 const K5=[[30,10],[35,10],[40,10],[40,15,1]];
 const PHASES=[
 {n:'Grundlage',s:'Lerne jede Bewegung ruhig und sauber.',k:K4,r:2,z:[30,3],h:['liege rudern drueck bandzieh superman rplank plank','knie kreuz vorrud seitli seitre bruecke deadbug','knielauf rudern liege kreuz ausfall bandzieh waden']},
@@ -621,7 +621,7 @@ let ac;function wakeAudio(){try{if(navigator.audioSession)navigator.audioSession
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}if(D.set.voice)loadVoice()}
 // Alles läuft über einen Verstärker mit Begrenzer: lauter für Musik, ohne zu übersteuern
 let amp;function out(){if(!amp){const c=ac.createDynamicsCompressor();c.threshold.value=-9;c.knee.value=4;c.ratio.value=20;c.attack.value=.002;c.release.value=.12;amp=ac.createGain();const v=ac.createGain();v.gain.value=.9;amp.connect(c).connect(v).connect(ac.destination)}amp.gain.value=D.set.loud===false?1:2.2;return amp}
-function beep(f=880,l=.12){if(!D.set.beep||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(out());o.start(t);o.stop(t+l)}catch{}}
+function beep(f=880,l=.12){if(!D.set.beep||!ac)return;try{const t=ac.currentTime,z=out();l+=.12;for(const[k,v,d]of[[1,.32,1],[2,.1,.6],[3,.035,.35]]){const o=ac.createOscillator(),g=ac.createGain(),e=t+l*d;o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,e);o.connect(g).connect(z);o.start(t);o.stop(e)}}catch{}}
 // Stimme: vorab aufgenommene Ansagen. voice/<name>.mp3 enthält alle Aufnahmen hintereinander, voice/index.json die Stellen darin als [Anfang, Länge] in Byte. Endungen _2 und _3 sind andere Formulierungen, eine davon wird ausgelost. Gezählt wird vom Ende der Datei her (size), weil manche Dienste vorn Herkunftsangaben einfügen
 const voices={};let talk=[],talkNo=0;
 function loadVoice(){const v=D.set.vo;return voices[v]||(voices[v]=(async()=>{const[m,b]=await Promise.all([fetch('voice/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch(`voice/${v}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);return{m:m[v],b:b.slice(b.byteLength-m[v].size)}})().catch(()=>{delete voices[v]}))}
