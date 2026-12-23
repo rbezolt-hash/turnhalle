@@ -1,5 +1,5 @@
 // Offline-Betrieb: sofort aus dem Speicher starten, im Hintergrund aktualisieren.
-const CACHE = 'turnhalle-18';
+const CACHE = 'turnhalle-19';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'fonts/archivo-latin-wdth-normal.woff2',
   ...['three.js', 'trainer.js', 'stage.js', 'muscles.js', 'life.js', 'moves.js', 'dress.js', 'info.json', 'male.glb', 'mask-male.jpg', 'female.glb', 'mask-female.jpg'].map(f => '3d/' + f), 'voice/index.json', 'voice/frau.mp3', 'voice/mann.mp3',
