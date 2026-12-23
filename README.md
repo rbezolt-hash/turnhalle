@@ -19,6 +19,10 @@ Die Ansagen in `voice/` sind vorab mit Qwen3-TTS 1.7B (Alibaba, Apache 2.0) erze
 
 Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in `M` in `index.html` (welche Übung welche Muskeln trainiert). Schrift: Archivo (SIL Open Font License).
 
+## Musik und Apple Health
+
+Die App meldet sich auf iOS als `ambient` an, Musik aus anderen Apps läuft also weiter. Automatisch leiser machen kann eine Web-App sie dort nicht, deshalb verstärkt „Lauter für Musik“ Stimme und Signaltöne. In Health schreiben darf eine Web-App auch nicht. Sie ruft stattdessen den Kurzbefehl `Turnhalle` auf und übergibt die Minuten, Anleitung in den Einstellungen.
+
 ## Trainer anpassen
 
 `3d/dress.js` enthält alle wählbaren Formen und Farben (`FORMS`, `STYLES`, `SKINS` und so weiter) und kleidet die Figur um. Die Auswahl liegt in `D.set.look`. `male.glb` und `female.glb` baut `build2.py` in `werkzeuge/figur/` (Blender als Python-Modul und die Daten von MPFB). Weicht das Aussehen vom Standard ab, rechnet die App die Übungsbilder einmal auf dem Gerät und speichert sie dort.
