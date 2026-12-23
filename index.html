@@ -190,6 +190,7 @@ body:has(#play:not([hidden])) #toast{bottom:auto;top:calc(84px + var(--safe-t))}
   <div class="wrap">
     <div class="block"><div class="whead"><h2>Deine Woche</h2><b id="wgoal"></b></div><div class="goal3" id="goal3" aria-hidden="true"></div><div class="week" id="week"></div><div id="plan"></div><button class="card" id="lvl"></button></div>
     <div class="block card" id="review" hidden></div>
+    <div class="card" id="bak" style="margin-top:12px;padding:18px" hidden><b>Sichere deinen Fortschritt</b><p class="mute" style="margin:4px 0 12px">Er liegt nur auf diesem Gerät. Eine Kopie in „Dateien“ dauert zehn Sekunden.</p><button class="sec" id="bakgo" style="width:100%">Kopie sichern</button></div>
     <div class="block"><button class="card" id="whole"><h2 id="streak"></h2><p class="mute" id="phase" style="margin-top:6px"></p><div id="bar26" aria-hidden="true"></div><em class="hotc">Ganzen Plan ansehen</em></button><button class="sec" id="why" style="width:100%;margin-top:10px">Warum das wirkt</button></div>
     <div class="block"><h2>Zwischendurch</h2><div id="extra"></div></div>
   </div>
@@ -693,7 +694,7 @@ setInterval(()=>{const n=performance.now(),dt=(n-tk)/1000;tk=n;if(!T||T.paused||
  if(T.ph=='work'&&T.dur>=30&&!T.hey&&!soft(T.x[T.i])){if(T.i%3==2&&!e.side&&TIP[base(T.x[T.i].e)]&&T.left<=T.dur*.72){T.hey=1;if(D.set.cheer!==false)say(TIP[base(T.x[T.i].e)])}else if(T.i%3==0&&T.left<=10.4&&T.left>9){T.hey=1;cheer('zehn')}else if(T.i%3==1&&!e.side&&T.left<=T.dur/2){T.hey=1;cheer('halb')}}
  if(T.left<=0)next();else num()},100);
 function pause(on){if(!T||T.over)return;T.paused=on;if(on)hush();else{wakeAudio();awake(true)}paint();keep()}
-function leave(){T=null;keep();$('play').hidden=true;document.body.style.overflow='';hush();awake(false);render()}
+function leave(){T=null;keep();$('play').hidden=true;document.body.style.overflow='';hush();awake(false);render();bakShow()}
 function finish(){
  T.over=true;const done=T.sec;
  if(done<T.x.reduce((a,q)=>a+q.w,0)*.5){leave();toast('Nicht gezählt: Mehr als die Hälfte wurde übersprungen.','OK');return}
@@ -777,9 +778,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 /* ---------- Sicherung und Offline-Betrieb ---------- */
 const inClaude=!!window.claude?.use;$('exp').hidden=inClaude;if(!inClaude)$('sync').textContent='Nur auf diesem Gerät. Sichere ab und zu eine Kopie.';
-$('exp').onclick=async()=>{const name='turnhalle-'+day()+'.json',f=new File([JSON.stringify({app:'turnhalle',ses:D.ses,own:D.own,set:D.set})],name,{type:'application/json'});
- try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+// Alle zehn Trainings an eine Kopie erinnern. bak merkt sich, bei wie vielen Trainings zuletzt gesichert wurde
+function bakShow(){$('bak').hidden=inClaude||ses().length-(D.set.bak||0)<10}
+$('bakgo').onclick=()=>$('exp').click();bakShow();
+$('exp').onclick=async()=>{const ok=()=>{D.set.bak=ses().length;saveSet();bakShow()};const name='turnhalle-'+day()+'.json',f=new File([JSON.stringify({app:'turnhalle',ses:D.ses,own:D.own,set:D.set})],name,{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return ok()}}catch(e){if(e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();ok();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!='turnhalle'||!Array.isArray(j.ses))throw 0;let n=0;
  for(const s of j.ses)if(s&&s.id&&/^\d{4}-\d\d-\d\d$/.test(s.d)&&!D.ses.some(x=>x.id==s.id)){D.ses.push({id:String(s.id),t:Number(s.t)||0,d:s.d,w:String(s.w),n:String(s.n),sec:Number(s.sec)||0,...(s.p>=0?{p:+s.p}:{}),...(s.m?{m:cleanM(s.m)}:{}),...(s.r?{r:cleanR(s.r)}:{}),u:1,...(s.del?{del:true}:{})});if(!s.del)n++}
