@@ -1,5 +1,6 @@
-// Offline-Betrieb: sofort aus dem Speicher starten, im Hintergrund aktualisieren.
-const CACHE = 'turnhalle-24';
+// Offline-Betrieb: alles kommt aus dem Speicher. Eine neue Version (neue Nummer in CACHE) wird im Hintergrund
+// vollständig geladen und dann auf einmal ausgetauscht. So mischen sich nie alte und neue Dateien.
+const CACHE = 'turnhalle-25';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'fonts/archivo-latin-wdth-normal.woff2',
   ...['three.js', 'trainer.js', 'stage.js', 'muscles.js', 'life.js', 'moves.js', 'dress.js', 'info.json', 'male.glb', 'mask-male.jpg', 'female.glb', 'mask-female.jpg'].map(f => '3d/' + f), 'voice/index.json', 'voice/frau.mp3', 'voice/mann.mp3',
@@ -30,9 +31,9 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(key);
-    const fresh = fetch(e.request).then(async r => { if (good(r)) await cache.put(key, r.clone()); return r; });
-    if (!hit) return fresh;
-    e.waitUntil(fresh.catch(() => {}));
-    return hit;
+    if (hit) return hit;
+    const r = await fetch(e.request);
+    if (good(r)) await cache.put(key, r.clone());
+    return r;
   })());
 });

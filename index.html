@@ -772,7 +772,13 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  for(const o of j.own||[])if(o&&o.id&&!D.own.some(x=>x.id==o.id))D.own.push(ownOf(o));
  for(const c of j.set?.chk||[])if(c&&c.t>0&&!checks().some(x=>x.t==c.t))D.set.chk=[...checks(),chkOf(c)].sort((a,b)=>a.t-b.t);
  saveSet();render();toast(`${n} ${n==1?'Training':'Trainings'} übernommen`,'OK')}catch{toast('Das ist keine Sicherung dieser App.','OK')}};
-if(!inClaude&&location.protocol.startsWith('http')){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+if(!inClaude&&location.protocol.startsWith('http')){const sw=navigator.serviceWorker;
+ if(sw){let had=!!sw.controller,neu=false,seen=0,reg;const frei=()=>!T&&!dlg.open;
+ // Neue Version: beim Zurückkehren von selbst laden, sonst anbieten. Nie mitten im Training.
+ sw.addEventListener('controllerchange',()=>{if(!had){had=true;return}neu=true;if(frei())toast('Neue Version ist da','Laden',()=>location.reload())});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(neu&&frei())return location.reload();if(Date.now()-seen>36e5){seen=Date.now();reg?.update().catch(()=>{})}});
+ sw.register('sw.js').then(r=>{reg=r;seen=Date.now();if(had)r.update().catch(()=>{})}).catch(()=>{})}
+ navigator.storage?.persist?.().catch(()=>{})}
 
 function boot(s){go(TABS.some(t=>t[0]==s?.tab)?s.tab:'training');if(s?.T?.x?.every(q=>E[q.e]))begin(null,s.T);requestAnimationFrame(frame);connect();setTimeout(start3d,50)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,T:T&&!T.over?T:null}));
