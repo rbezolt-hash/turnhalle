@@ -26,7 +26,7 @@ export function propsFor(e, fem) {
   if (e.prop == 'step') g.add(box(.62, e.top, .34, 0, e.top / 2, e.pz, wood)); // niedrige Stufe
   // Fitnessband: bandhand nur zwischen den Händen, bandfoot unter beiden Füßen, bandfront unter dem vorderen Fuß, sonst um die Sohlen.
   // tail = Länge des freien Endes (kürzer gegriffen), dbl = doppelt genommen, way = Weg am Körper vorbei
-  if (kind) { const b = band(e, kind, fem); g.add(b); g.userData.tick = b.userData.tick; }
+  if (kind) { const b = band(e, kind, fem); g.add(b); g.userData.tick = b.userData.tick; g.userData.tint = b.userData.tint; }
   if (e.prop == 'bottles') { // kleine Wasserflaschen in den Händen
     const m = std('#8fb7d8', .25, { transparent: true, opacity: .85 }), cap = std('#ff5630', .5), one = () => { const b = new T.Group(), c = new T.Mesh(new T.CylinderGeometry(.026, .026, .15, 16), m), k = new T.Mesh(new T.CylinderGeometry(.012, .012, .03, 12), cap); k.position.y = .09; c.castShadow = true; b.add(c, k); g.add(b); return b; }, two = { l: one(), r: one() }, Y = new T.Vector3(0, 1, 0);
     g.userData.tick = rig => { for (const k of ['l', 'r']) { const v = n => rig.b[n + '_' + k].getWorldPosition(new T.Vector3()), a = v('index_01'), b = v('pinky_01'), c = v('middle_02'), h = v('middle_01'); two[k].position.copy(h).lerp(c, .6); two[k].quaternion.setFromUnitVectors(Y, a.sub(b).normalize()); } }; }
@@ -106,7 +106,7 @@ export async function createStage(canvas, base, look) {
     // life 0 bis 1: Atmung, Blinzeln, feines Schwanken und ruhige Kamerafahrt; soft blendet beim Wechsel der Übung kurz ab
     show(n, o = {}) { const m = !!o.flip; const go = o.soft && id && (n != id || m != flip); if (go && !soft && near2(n, m)) { blend = { t: 0, p: pose, v: view }; o = { ...o, soft: 0 }; } else if (go) { if (!soft) soft = { t: 0 }; soft.n = n; soft.o = { ...o, soft: 0 }; return api; } if (soft) { soft = null; canvas.style.opacity = 1; } if (!blend || blend.t) { if (n != id || m != flip) blend = null; }
       pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; mood = o.mood || 0; hold = o.hold; if (!life) now = mood; if (!life) zoom = near;
-      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } return api; },
+      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } props?.userData.tint?.(o.band); return api; },
     // Kommt das Gerät nicht mit, rechnet die Bühne etwas gröber
     ease() { if (sharp > .6) { sharp *= .82; W = 0; } },
     dispose() { r.dispose(); r.forceContextLoss(); },

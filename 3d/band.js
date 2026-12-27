@@ -37,9 +37,10 @@ function capsules(rig, fem) {
 // bias zeigt je Strang dorthin, wo das Band am Körper vorbeiläuft
 const WAY = { rudern: s => [s * .75, .8, 0], vorrud: s => [s, 0, .5], kreuz: s => [s * .35, 0, 1], seitheb: s => [s, 0, .25], drueck: s => [s * .55, 0, 1], front: s => [s, 0, .45], hand: () => [0, 0, 1] };
 
-export function band(e, kind, fem) {
+export function band(e, kind, fem) { // Farbe: g.userData.tint
   const g = new T.Group(), m = new T.MeshStandardMaterial({ color: '#ff4a26', roughness: .42 }), free = kind == 'bandhand', front = kind == 'bandfront', way = WAY[free ? 'hand' : front ? 'front' : e.way] || WAY.front;
   const line = s => { const h = hose(m), h2 = e.dbl ? hose(m) : null; g.add(h); if (h2) g.add(h2); return { h, h2, s, P: Array.from({ length: N }, () => V()), a: V(), b: V(), new: true }; };
+  g.userData.tint = c => m.color.set(c || '#ff4a26');
   const long = free ? [line(0)] : [line(1), line(-1)], cross = free ? null : line(0), tails = e.tail ? [line(1), line(-1)] : []; for (const t of tails) t.h2 && (t.h2.visible = false);
   const d = V(), c = V(), o = V(), bias = V();
   // Punkt aus allen Kapseln herausschieben

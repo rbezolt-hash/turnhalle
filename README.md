@@ -21,7 +21,7 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 
 ## Trainingslogik
 
-- Plan: `PHASES` und `planW`. Die Kurzfassung (`plan…-k`) hat eine Runde und zählt als Plantraining.
+- Plan: `PHASES` und `planW`. Die frühere Kurzfassung (`plan…-k`) steht nur noch in alten Verläufen.
 - Stufen: `UP` nennt je Übung die schwereren Ausführungen, jede mit eigener Bewegung in `3d/steps.js` und eigenem Bild (`3d/img/<id>_<n>.jpg`). `RAMP` verteilt sie auf die 26 Wochen, `stepAt` liefert die Stufe einer Woche. Früher erreichte Stufen gehen nicht verloren (`earned`).
 - Bewertung: Nach dem ganzen Training ein Tipp auf einer Skala von 1 (viel zu leicht) bis 5 (viel zu schwer), gespeichert als `f`. „Etwas“ ändert die Übungszeit um 5 Sekunden, „viel“ verschiebt alle Stufen um eine (`rate`, `D.set.lift`).
 - Bei „zwei Sekunden halten“ hält auch der Trainer an (`holdAt`, `hold` in `3d/stage.js`). Ruckelt das Gerät, rechnet die Bühne gröber (`ease`).
@@ -37,7 +37,7 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 
 ## Zubehör
 
-`ON` und `BAND` in `index.html` legen fest, was jede Übung braucht, bei Bändern mit Stärke. Eine höhere Stufe kann etwas anderes brauchen (`pike_3`). Angezeigt wird es auf der Startseite, im Programm, bei der Übung und in der Pause vor der Übung.
+`ON` und `BAND` in `index.html` legen fest, was jede Übung braucht, bei Bändern mit Farbe aus dem Satz `LOOP`. Jede Übung lässt sich auf ein anderes Band umstellen (`D.set.bd`), die Figur trägt dessen Farbe. Eine höhere Stufe kann etwas anderes brauchen (`pike_3`). Angezeigt wird es auf der Startseite, im Programm, bei der Übung und in der Pause vor der Übung.
 
 ## Motivation
 
