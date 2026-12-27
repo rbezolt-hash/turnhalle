@@ -35,6 +35,10 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 - Ähneln sich zwei Haltungen, geht die Figur weich in die nächste Übung über (`near2`, `blend` in `3d/stage.js`), sonst blendet die Bühne kurz ab. Beim Dehnen zeigt sie den Atemtakt (`CALM`).
 - `snap` macht ein Standbild in eigener Größe, daraus baut `share` das Bild zum Teilen.
 
+## Zubehör
+
+`ON` und `BAND` in `index.html` legen fest, was jede Übung braucht, bei Bändern mit Stärke. Eine höhere Stufe kann etwas anderes brauchen (`pike_3`). Angezeigt wird es auf der Startseite, im Programm, bei der Übung und in der Pause vor der Übung.
+
 ## Motivation
 
 - Level und Punkte (`level`), Rekorde (`records`), Medaillen (`medals`) und die Serie mit Jokern (`chain`) werden immer aus dem Verlauf gerechnet, nichts davon wird extra gespeichert.
