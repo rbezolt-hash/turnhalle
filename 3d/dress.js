@@ -85,7 +85,8 @@ float chest = smoothstep(1.02, 1.2, position.y) * (1. - smoothstep(1.34, 1.46, p
       mats.shirt.color.set(CLOTH[l.topc]); mats.shorts.color.set(LEGC[l.legc]); mats.shoe.color.set(SHOES[l.shoe]); mats.sole.color.set(l.shoe == 1 ? '#c9c6bf' : '#f3f1ec'); mats.socks.color.set('#3a3c41');
       u.uTop.value = { tank: 0, shirt: 1, lang: 2 }[l.top]; u.uLegs.value = { kurz: 0, leggings: 1, beides: 2 }[l.legs]; by.shorts.visible = l.legs != 'leggings'; u.uTopC.value.set(CLOTH[l.topc]).multiplyScalar(.82); u.uLegC.value.set(LEGC[l.legc]); if (l.legs == 'beides') u.uLegC.value.multiplyScalar(.7).add(lin('#0b0b0d')); u.uTrim.value.set(SHOES[l.shoe]); return changed; },
     // Bei gebeugter Hüfte darf der vordere Saum nicht unter dem Oberschenkel herausschauen: uAnt zeigt zur Vorderseite des Oberschenkels
-    tick(dt) { const p = rig.wp, side = V().subVectors(p.thigh_l, p.thigh_r).normalize(); ['l', 'r'].forEach((k, i) => { u.uHip.value[i].copy(p['thigh_' + k]); u.uAnt.value[i].subVectors(p['calf_' + k], p['thigh_' + k]).cross(side).normalize(); });
+    tick(dt) { const p = rig.wp, side = V().subVectors(p.thigh_l, p.thigh_r).normalize(); ['l', 'r'].forEach((k, i) => { u.uHip.value[i].copy(p['thigh_' + k]); u.uAnt.value[i].subVectors(p['calf_' + k], p['thigh_' + k]).cross(side).normalize();
+        const fold = V(0, 0, 1).applyQuaternion(rig.dl.pelvis).dot(V().subVectors(p['calf_' + k], p['thigh_' + k]).normalize()); u.uHip.value[i].addScaledVector(u.uAnt.value[i], -.4 * Math.min(1, Math.max(0, (.55 - fold) / .2))); }); // gestreckte Hüfte: Saum bleibt ganz
       if (!plait.visible) return; root.updateMatrixWorld(true); const [a, b, c, d, e] = w; hb.localToWorld(a.copy(tieL)); hb.localToWorld(b.copy(outL)).sub(a).normalize(); hb.localToWorld(c.copy(midL)); hb.localToWorld(d.copy(topL)).sub(c).normalize(); e.copy(rig.wp.spine_03).lerp(rig.wp.neck_01, .45); plait.userData.tick(a, b, c, e, d, dt); }
   };
 }

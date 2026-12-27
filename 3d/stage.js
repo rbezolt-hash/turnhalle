@@ -1,6 +1,7 @@
 // Bühne: dunkles Studio, Licht, Kamera und Abspielen einer Übung. Mit dem Finger seitlich ziehen dreht die Ansicht.
-import { T, P, loadTrainer, clip, mirror } from './trainer.js';
-import { EX } from './moves.js';
+import { T, P, loadTrainer, clip, mirror, steady } from './trainer.js';
+import { EX } from './steps.js';
+import { band } from './band.js';
 import { muscles } from './muscles.js';
 import { dress, tidy } from './dress.js';
 import { living, breathOf, blinkOf, contacts } from './life.js';
@@ -14,19 +15,21 @@ export function lights(scene, renderer) {
   Object.assign(k.shadow.camera, { left: -1.8, right: 1.8, top: 2.3, bottom: -1.5, near: .5, far: 9 }); k.shadow.radius = 4; k.shadow.bias = -.0004; k.shadow.normalBias = .012; scene.add(k); const rims = [];
   for (const [c, i, x, y, z] of [['#eef0ff', 1.7, -2.6, 1.7, -2.6], ['#ffd9c8', 1.0, 2.8, 1.3, -2.2]]) { const l = new T.DirectionalLight(c, i); l.position.set(x, y, z); scene.add(l); rims.push(l); } return rims;
 }
-export function propsFor(e) {
-  const g = new T.Group(), wood = std('#3a3c41', .55), steel = std('#c9ced8', .35, { metalness: .8 });
+export function propsFor(e, fem) {
+  const g = new T.Group(), kind = [e.prop, e.prop2].find(p => p?.startsWith('band')), wood = std('#3a3c41', .55), steel = std('#c9ced8', .35, { metalness: .8 });
   if (e.prop?.startsWith('bar')) { // Klimmzugstange
     const b = new T.Mesh(new T.CylinderGeometry(.017, .017, 1.5, 20), steel); b.rotation.z = Math.PI / 2; b.position.y = 2.3; b.castShadow = true; g.add(b);
     const p = std('#2b2d31', .5); for (const x of [-.75, .75]) { g.add(box(.07, 2.36, .07, x, 1.18, 0, p)); g.add(box(.07, .05, .9, x, .025, 0, p)); } }
   if (e.prop?.endsWith('chair')) { // stabiler Hocker, Sitzfläche 44 cm hoch
     g.add(box(.52, .04, .42, 0, .42, e.pz, wood)); for (const x of [-.22, .22]) for (const z of [-.17, .17]) g.add(box(.035, .40, .035, x, .20, e.pz + z, steel));
     for (const x of [-.22, .22]) g.add(box(.025, .025, .34, x, .12, e.pz, steel)); }
-  if (e.prop?.startsWith('band')) { // Fitnessband: läuft um beide Fußsohlen oder nur zwischen den Händen
-    const m = std('#ff4a26', .5), tube = () => { const c = new T.Mesh(new T.CylinderGeometry(.006, .006, 1, 10), m); c.castShadow = true; g.add(c); return c; }, parts = [tube(), tube(), tube(), tube(), tube()], Y = new T.Vector3(0, 1, 0);
-    const set = (c, a, b) => { const d = b.clone().sub(a); c.position.copy(a).addScaledVector(d, .5); { const l = d.length(), q = Math.min(1.35, Math.max(.7, Math.sqrt(.7 / l))); c.scale.set(q, l, q); } c.quaternion.setFromUnitVectors(Y, d.normalize()); };
-    g.userData.tick = rig => { const foot = [], hand = [], free = e.prop == 'bandhand', under = e.prop == 'bandfoot'; ['l', 'r'].forEach((k, i) => { const x = rig.wp['foot_' + k].x, o = i ? -1 : 1, f = new T.Vector3(x + o * .05, under ? .008 : rig.wp['foot_' + k].y + .07, rig.wp['foot_' + k].z + (under ? .07 : .098)), n = rig.b['middle_01_' + k].getWorldPosition(new T.Vector3()), p = rig.b['middle_02_' + k].getWorldPosition(new T.Vector3()), w = rig.wp['hand_' + k], h = n.lerp(p, .5).add(free ? new T.Vector3(0, -.026, 0) : new T.Vector3(-o * .028, 0, 0)); hand.push(h);
-      foot.push(f); if (free) { parts[i].visible = parts[3 + i].visible = false; return; } set(parts[i], f, h); set(parts[3 + i], h, h.clone().add(new T.Vector3(o * .002, .03, -.007))); }); set(parts[2], ...(free ? hand : foot)); }; }
+  if (e.prop == 'step') g.add(box(.62, e.top, .34, 0, e.top / 2, e.pz, wood)); // niedrige Stufe
+  // Fitnessband: bandhand nur zwischen den Händen, bandfoot unter beiden Füßen, bandfront unter dem vorderen Fuß, sonst um die Sohlen.
+  // tail = Länge des freien Endes (kürzer gegriffen), dbl = doppelt genommen, way = Weg am Körper vorbei
+  if (kind) { const b = band(e, kind, fem); g.add(b); g.userData.tick = b.userData.tick; }
+  if (e.prop == 'bottles') { // kleine Wasserflaschen in den Händen
+    const m = std('#8fb7d8', .25, { transparent: true, opacity: .85 }), cap = std('#ff5630', .5), one = () => { const b = new T.Group(), c = new T.Mesh(new T.CylinderGeometry(.026, .026, .15, 16), m), k = new T.Mesh(new T.CylinderGeometry(.012, .012, .03, 12), cap); k.position.y = .09; c.castShadow = true; b.add(c, k); g.add(b); return b; }, two = { l: one(), r: one() }, Y = new T.Vector3(0, 1, 0);
+    g.userData.tick = rig => { for (const k of ['l', 'r']) { const v = n => rig.b[n + '_' + k].getWorldPosition(new T.Vector3()), a = v('index_01'), b = v('pinky_01'), c = v('middle_02'), h = v('middle_01'); two[k].position.copy(h).lerp(c, .6); two[k].quaternion.setFromUnitVectors(Y, a.sub(b).normalize()); } }; }
   if (e.prop == 'wall') g.add(box(1.5, 2.3, .08, 0, 1.15, e.pz, std('#4a4d54', .85)));
   if (e.mat) { const [w, l, z] = e.mat, m = box(w, .012, l, 0, .0, z || 0, std('#33363c', .92)); m.position.y = .001; m.castShadow = false; g.add(m); }
   return g;
@@ -77,13 +80,16 @@ export async function createStage(canvas, base, look) {
   // Figuren werden erst geladen, wenn man sie wählt
   const body = k => bodies[k] ||= (async () => { const [m, info, mask] = await Promise.all([loadTrainer(base + FILE[k] + '.glb'), fetch(base + 'info.json').then(q => q.json()), new T.TextureLoader().loadAsync(base + 'mask-' + FILE[k] + '.jpg')]); mask.flipY = false; m.info = info[k]; m.fem = k == 'w'; m.clothes = dress(m, mask, shared); m.muscle = muscles(m.root, m.clothes.parts, shared); return m; })().catch(q => { delete bodies[k]; throw q; });
   let me, root, rig, asked = 0;
-  async function wear(o) { const l = tidy(o), n = ++asked, m = await body(l.sex); if (n != asked) return; if (m != me) { if (me) actor.remove(me.root, me.clothes.plait); me = m; ({ root, rig } = m); actor.add(root, m.clothes.plait); } if (m.clothes.set(l)) m.muscle.again(); m.clothes.plait.userData.reset(); m.muscle.show(heat); }
-  let heat; await wear(look);
+  async function wear(o) { const l = tidy(o), n = ++asked, m = await body(l.sex); if (n != asked) return; if (m != me) { if (me) actor.remove(me.root, me.clothes.plait); me = m; ({ root, rig } = m); actor.add(root, m.clothes.plait); } if (m.clothes.set(l)) m.muscle.again(); m.clothes.plait.userData.reset(); m.muscle.show(heat); swap(); }
+  let heat, swap = () => {}; await wear(look);
   // Stimmung: 0 neutral, 1 Übung läuft (Studio leuchtet orange), 2 Jubel (pulsiert). Wechselt weich
   let mood = 0, now = 0; const C = (a, b) => [new T.Color(a), new T.Color(b)], cTube = C('#fff6ee', '#ff6a3d'), cGlow = C('#ffffff', '#ffb59c'), cRim = C('#ffd9c8', '#ff5a2c');
   const tint = dt => { const to = mood == 2 ? .72 + .28 * Math.sin(clock * 6) : mood; now += (to - now) * Math.min(1, dt * (mood == 2 ? 9 : 2.6)); const u = room.userData; u.tube.color.lerpColors(...cTube, now); for (const m of u.soft) m.color.copy(u.tube.color); u.glow.color.lerpColors(...cGlow, now); rims[1].color.lerpColors(...cRim, now); rims[1].intensity = 1 + 2.2 * now; };
   const cam = new T.PerspectiveCamera(26, 1, .1, 40); let id = null, e, f, t = 0, props = null, drag = 0, W = 0, H = 0, flip = false, pad = 0, low = 0, az, spin = 0, px = null, life = 0, clock = 0, since = 9, soft = null, turned = 0, zoom = 0, near = 0, hold = null, wait = 0, sharp = 1;
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w != W || h != H) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * sharp); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return true; };
+  // Bewegung vorbereiten, die geglättete Fassung bleibt je Figur im Speicher
+  const calm = new Map(), still = () => { const k = id + flip + me.fem; if (!calm.has(k)) calm.set(k, steady(rig, clip(flip ? e.keys.map(([a, p]) => [a, mirror(p)]) : e.keys, e.len), e.len)); f = calm.get(k); };
+  swap = () => { if (e) still(); };
   const api = {
     speed: 1, wear,
     // flip zeigt die Übung spiegelverkehrt (andere Körperseite), pad und low halten oben und unten Platz für Text frei
@@ -93,11 +99,13 @@ export async function createStage(canvas, base, look) {
     // life 0 bis 1: Atmung, Blinzeln, feines Schwanken und ruhige Kamerafahrt; soft blendet beim Wechsel der Übung kurz ab
     show(n, o = {}) { const m = !!o.flip; if (o.soft && id && (n != id || m != flip)) { if (!soft) soft = { t: 0 }; soft.n = n; soft.o = { ...o, soft: 0 }; return api; } if (soft) { soft = null; canvas.style.opacity = 1; }
       pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; mood = o.mood || 0; hold = o.hold; if (!life) now = mood; if (!life) zoom = near;
-      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; f = clip(m ? e.keys.map(([a, p]) => [a, mirror(p)]) : e.keys, e.len); } return api; },
+      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } return api; },
     // Kommt das Gerät nicht mit, rechnet die Bühne etwas gröber
     ease() { if (sharp > .6) { sharp *= .82; W = 0; } },
     dispose() { r.dispose(); r.forceContextLoss(); },
     has: n => !!EX[n], turn(d) { drag += d; }, at(x) { t = x; }, get len() { return e.len; },
+    // Hinweis zur Stelle der Bewegung, z. B. Halten: { n: Text, s: Sekunden bis zum Ende }
+    get cue() { if (!e?.cue || soft) return null; const x = ((t % e.len) + e.len) % e.len, c = e.cue.find(c => x >= c[0] && x < c[1]); return c ? { n: c[2], s: c[1] - x, d: c[1] - c[0] } : null; },
     render(dt) { if (!e || !fit()) return;
       if (soft) { soft.t += dt || .016; canvas.style.opacity = Math.max(0, 1 - soft.t / .13); if (soft.t > .13) { const { n, o } = soft; soft = null; api.show(n, o); turned = .0001; } } else if (turned) { turned += dt || .016; canvas.style.opacity = Math.min(1, turned / .22); if (turned > .22) turned = 0; }
       clock += dt; since += dt; tint(dt); { let go = dt * api.speed * (1 + life * .05 * Math.sin(clock * .53)); if (hold && wait > 0) { wait -= dt; go = 0; } else if (hold) for (const p of hold.at) { const d = (p - (t / e.len) % 1 + 1) % 1 * e.len; if (d > 1e-4 && d <= go) { go = d; wait = hold.s; } } t += go; } if (px == null) drag += dt * spin; rig.pose(living(f, e.len, t, clock, life)); spots.userData.tick(rig); shared.uBreath.value = life ? breathOf(clock) * life : 0; shared.uBlink.value = life ? blinkOf(clock) : 0; me.clothes.tick(dt); zoom += (near - zoom) * Math.min(1, dt * 5); if (props.userData.tick) { root.updateMatrixWorld(true); props.userData.tick(rig); }

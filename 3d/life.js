@@ -2,7 +2,7 @@
 import { T } from './trainer.js';
 
 const wave = (t, a, b, c) => Math.sin(t * a) * .5 + Math.sin(t * b + 1.7) * .3 + Math.sin(t * c + 4.1) * .2; // ruhiges Rauschen, -1 bis 1
-const ARMS = ['hl', 'hr', 'el', 'er', 'pl', 'pr', 'dl', 'dr', 'cl', 'cr'];
+const ARMS = ['hl', 'hr', 'el', 'er', 'pl', 'pr', 'dl', 'dr', 'cl', 'cr', 'Ql', 'Qr', 'Tl', 'Tr'];
 
 // Pose zur Zeit t: Hüfte und Füße führen, Rumpf, Arme und Kopf folgen einen Moment später
 export function living(clip, len, t, clock, life) {

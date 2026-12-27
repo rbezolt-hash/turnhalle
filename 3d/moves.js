@@ -5,7 +5,7 @@ export const EX = {};
 const add = (id, len, keys, o) => EX[id] = { len, keys, az: 60, look: [0, .8, 0], dist: 4.6, el: .5, ...o };
 const fist = { cl: .95, cr: .95 };
 const both = (o, k, l) => ({ ...o, [k + 'l']: l, [k + 'r']: [-l[0], l[1], l[2]] });
-const sym = o => { const r = {}; for (const k in o) { r[k] = o[k]; if (k.length == 2 && k[1] == 'l' && !['cl', 'bl'].includes(k)) r[k[0] + 'r'] = [-o[k][0], o[k][1], o[k][2]]; if (k == 'cl' || k == 'bl') r[k[0] + 'r'] = o[k]; } return r; };
+export const sym = o => { const r = {}; for (const k in o) { r[k] = o[k]; if (k.length == 2 && k[1] == 'l' && !['cl', 'bl'].includes(k)) r[k[0] + 'r'] = [-o[k][0], o[k][1], o[k][2]]; if (k == 'cl' || k == 'bl') r[k[0] + 'r'] = o[k]; } return r; };
 const S = (o, x = {}) => P({ ...sym(o), ...x });           // symmetrische Pose, x überschreibt einzelne Seiten
 const palms = { pl: [0, -1, 0], cl: .05, dl: [.12, 0, 1] };   // Hände flach am Boden, Finger nach vorn
 const tip = { tl: [0, -1, .2], ul: [0, .2, 1], bl: 58, kl: [0, -1, .1] }; // Zehenstand in Stützpositionen
@@ -77,7 +77,7 @@ const hips = { hl: [.215, .99, -.01], el: [1, 0, -.35], pl: [-1, 0, .1], dl: [-.
 { // Liegestütz mit Drehung
   const turn = P({ ...LO, hip: [0, .47, -.07], pel: [70, 0, 0], sp: [0, 0, 0], fl: [.07, .178, -.90], fr: [-.07, .178, -.90] });
   const R = { ...turn, pel: [70, 0, 0], tw: 62, sp: [0, 24, 0], head: [0, 14, 0], hip: [0, .46, -.10], hr: [-.02, .072, .37], er: [0, .2, -1], dr: [-.1, 0, 1], hl: [.12, 1.14, .34], el: [0, -.3, -1], pl: [1, 0, .2], dl: [0, 1, 0], cl: .08, kl: [1, -.4, 0], kr: [1, -.4, 0], tl: [.75, -.66, .1], ul: [.62, .75, .5], tr: [.75, -.66, .1], ur: [.62, .75, .5], bl: 20, br: 20 };
-  add('liegerot', 6.4, [[0, LO], [.9, LU], [1.05, LU], [1.8, LO], [2.5, R], [2.8, R], [3.2, LO], [4.1, LU], [4.25, LU], [5, LO], [5.7, mirror(R)], [6, mirror(R)]], { az: 50, ...low, look: [0, .48, -.05], tall: 1.5 });
+  add('liegerot', 7.2, [[0, LO], [.9, LU], [1.05, LU], [1.8, LO], [2.6, R], [2.9, R], [3.6, LO], [4.5, LU], [4.65, LU], [5.4, LO], [6.2, mirror(R)], [6.5, mirror(R)]], { az: 50, ...low, look: [0, .48, -.05], tall: 1.5 });
 }
 { // Seitstütz auf dem rechten Unterarm, Brust zur Kamera (+x)
   const a = P({ hip: [0, .385, -.05], pel: [78.5, 0, 0], tw: 90, sp: [0, 0, 0], head: [0, 0, 4], fl: [.02, .19, -.89], fr: [.0, .085, -.87], kl: [1, 0, 0], kr: [1, 0, 0], tl: [1, 0, -.1], tr: [1, 0, -.1], ul: [0, 1, .3], ur: [0, 1, .3], hr: [.27, .09, .41], er: [-.6, -1, 0], dr: [1, 0, .1], pr: [0, -1, 0], cr: .3, hl: [.0, 1.12, .36], el: [-1, 0, .3], pl: [1, 0, 0], dl: [0, 1, 0], cl: .08 });
@@ -215,7 +215,7 @@ add('haengen', 5, [[0, HANG], [2.5, { ...HANG, hip: [0, 1.215, .01], pel: [2, 0,
 { // Rudern im Sitzen, Band um die Fußsohlen
   const h = { sp: [0, 0, 0], fl: [.08, .085, .47], kl: [.05, 1, 0], tl: [.08, 1, .12], ul: [0, .12, -1], pl: [-1, 0, 0], cl: .95 };
   const a = S({ ...h, hip: [0, .115, -.34], pel: [10, 0, 0], head: [-4, 0, 0], hl: [.15, .38, .24], el: [.5, -.6, 0] }), b = S({ ...h, hip: [0, .115, -.34], pel: [-5, 0, 0], sp: [-7, 0, 0], head: [8, 0, 0], hl: [.19, .315, -.20], el: [.35, -.1, -1], dl: [-.1, .1, 1] });
-  add('rudern', 3, [[0, a], [1, b], [1.4, b], [2.6, a]], { az: 58, ...low, look: [0, .40, 0], tall: 1.35, wide: 1.75, prop: 'band' });
+  add('rudern', 3, [[0, a], [1, b], [1.4, b], [2.6, a]], { az: 58, ...low, look: [0, .40, 0], tall: 1.35, wide: 1.75, way: 'rudern', prop: 'band' });
 }
 { // Band auf Schulterhöhe auseinanderziehen
   const h = { hip: [0, .925, 0], fl: [.13, .084, 0], kl: [.2, 0, 1], pl: [0, -1, 0], el: [.5, -1, -.2], cl: .95 };
@@ -258,7 +258,7 @@ EX.seitre = EX.seit; other('seitli', 'seit'); EX.einli = EX.einbein; other('einr
 { // Seitheben, auf dem Band stehend
   const h = { hip: [0, .925, 0], fl: [.13, .084, 0], kl: [.2, 0, 1], cl: .95 };
   const a = S({ ...h, hl: [.28, .87, .04], el: [.5, 0, -1], pl: [-1, 0, 0] }), b = S({ ...h, hl: [.71, 1.36, .12], el: [.2, -.6, -1], pl: [0, -1, .1] });
-  add('seitheb', 3, [[0, a], [1.1, b], [1.4, b], [2.7, a]], { az: 22, ...stand, wide: 1.8, prop: 'bandfoot' });
+  add('seitheb', 3, [[0, a], [1.1, b], [1.4, b], [2.7, a]], { az: 22, ...stand, wide: 1.8, way: 'seitheb', prop: 'bandfoot' });
 }
 /* ---------- Schwerere Varianten ---------- */
 { // Enger Liegestütz
@@ -273,7 +273,7 @@ EX.seitre = EX.seit; other('seitli', 'seit'); EX.einli = EX.einbein; other('einr
 }
 { // Schultertippen im Liegestütz
   const h = S({ ...stuetz, hip: [0, .41, -.07], pel: [73, 0, 0], head: [-10, 0, 0], fl: [.20, .17, -.88], hl: [.22, .072, .37] });
-  const t = P({ ...h, hip: [-.03, .415, -.07], hl: [-.10, .50, .33], el: [.6, -.6, .6], pl: [-.4, .8, 0], dl: [-1, .2, 0], cl: .2 });
+  const t = P({ ...h, hip: [-.03, .415, -.07], hl: [-.085, .485, .35], el: [.6, -.6, .6], pl: [-.4, .8, 0], dl: [-1, .2, 0], cl: .2 });
   add('tap', 2.6, [[0, h], [.45, t], [.75, t], [1.3, h], [1.75, mirror(t)], [2.05, mirror(t)]], { az: 48, ...low });
 }
 { // Kniebeuge mit einem Fuß auf dem Stuhl, linkes Bein arbeitet
@@ -287,17 +287,17 @@ EX.bulli = EX.bul; other('bulre', 'bul');
 { // Vorgebeugtes Rudern, auf dem Band stehend
   const h = { hip: [0, .80, -.25], pel: [66, 0, 0], sp: [-6, 0, 0], head: [-36, 0, 0], fl: [.13, .084, 0], kl: [.2, 0, 1], tl: [.12, 0, 1], pl: [-1, 0, 0], cl: .95 };
   const a = S({ ...h, hl: [.27, .50, .14], el: [.5, 0, -1] }), b = S({ ...h, pel: [64, 0, 0], sp: [-10, 0, 0], hl: [.27, .80, -.04], el: [.3, .6, -1], dl: [0, -.35, 1] });
-  add('vorrud', 3, [[0, a], [1, b], [1.35, b], [2.6, a]], { az: 62, look: [0, .72, .02], wide: 1.5, tall: 1.9, prop: 'bandfoot' });
+  add('vorrud', 3, [[0, a], [1, b], [1.35, b], [2.6, a]], { az: 62, look: [0, .72, .02], wide: 1.5, tall: 1.9, way: 'vorrud', prop: 'bandfoot' });
 }
 { // Kreuzheben mit Band: Hüfte weit nach hinten, Rücken gerade
   const h = { fl: [.13, .084, 0], kl: [.15, 0, 1], tl: [.1, 0, 1], pl: [0, 0, -1], cl: .95, el: [1, 0, -.6] };
   const a = S({ ...h, hip: [0, .935, .01], pel: [-2, 0, 0], hl: [.23, .90, .11] }), b = S({ ...h, hip: [0, .84, -.31], pel: [76, 0, 0], sp: [-6, 0, 0], head: [-36, 0, 0], hl: [.19, .49, .10] });
-  add('kreuz', 3.6, [[0, a], [1.5, b], [1.7, b], [2.8, a]], { az: 66, look: [0, .86, -.02], wide: 1.5, tall: 2.05, prop: 'bandfoot' });
+  add('kreuz', 3.6, [[0, a], [1.5, b], [1.7, b], [2.8, a]], { az: 66, look: [0, .86, -.02], wide: 1.5, tall: 2.05, way: 'kreuz', prop: 'bandfoot' });
 }
 { // Schulterdrücken mit Band
   const h = { hip: [0, .925, 0], fl: [.13, .084, 0], kl: [.2, 0, 1], cl: .95, pl: [0, 0, 1], dl: [0, 1, 0] };
   const a = S({ ...h, hl: [.31, 1.46, .13], el: [.4, -1, .1] }), b = S({ ...h, hl: [.20, 1.96, .04], el: [1, -.2, .1] });
-  add('drueck', 3, [[0, a], [1.1, b], [1.3, b], [2.6, a]], { az: 32, look: [0, 1.04, 0], wide: 1.6, tall: 2.4, prop: 'bandfoot' });
+  add('drueck', 3, [[0, a], [1.1, b], [1.3, b], [2.6, a]], { az: 32, look: [0, 1.04, 0], wide: 1.6, tall: 2.4, way: 'drueck', prop: 'bandfoot' });
 }
 { // Pike-Liegestütz: Hüfte hoch, Kopf zwischen die Hände
   const h = { ...palms, ...tip, fl: [.12, .19, -.50], hl: [.26, .072, .40], el: [.8, .2, -.4], bl: 58 };
@@ -308,7 +308,7 @@ EX.bulli = EX.bul; other('bulre', 'bul');
 // Stelle der Bewegung (0 bis 1), die das Übungsbild zeigt
 // Bilder dieser Ausdauerübungen entstehen im orangen Licht
 export const HOT = ['hampel', 'knielauf', 'burpee', 'berg', 'boxen', 'sprung', 'jubel'];
-export const STILL = {hampel:.5,knie:.45,liege:.44,ausfall:.25,crunch:.45,stufe:.12,dips:.45,liegerot:.42,burpee:.3,bruecke:.45,superman:.45,rad:0,beinheben:.44,seitaus:.25,boxen:.16,vier:.26,waden:.42,sprung:.34,armkreis:.2,beuge:.5,katze:.1,kobra:.45,seitbeuge:.28,hueft:.4,klimm:.44,negativ:.2,hangknie:.4,dreher:.52,haengen:0,rudern:.4,kopf:.5,nackseit:.5,yheben:.45,seitheb:.42,liegeeng:.45,liegeerh:.45,tap:.23,bul:.45,bulli:.45,bulre:.45,vorrud:.4,kreuz:.44,drueck:.4,pike:.45,bandzieh:.42,einbein:.45,einli:.45,einre:.45,deadbug:.28,rplank:0};
+export const STILL = {hampel:.5,knie:.45,liege:.44,ausfall:.25,crunch:.45,stufe:.12,dips:.45,liegerot:.382,burpee:.3,bruecke:.45,superman:.45,rad:0,beinheben:.44,seitaus:.25,boxen:.16,vier:.26,waden:.42,sprung:.34,armkreis:.2,beuge:.5,katze:.1,kobra:.45,seitbeuge:.28,hueft:.4,klimm:.44,negativ:.2,hangknie:.4,dreher:.52,haengen:0,rudern:.4,kopf:.5,nackseit:.5,yheben:.45,seitheb:.42,liegeeng:.45,liegeerh:.45,tap:.23,bul:.45,bulli:.45,bulre:.45,vorrud:.4,kreuz:.44,drueck:.4,pike:.45,bandzieh:.42,einbein:.45,einli:.45,einre:.45,deadbug:.28,rplank:0};
 { // Jubel nach dem Training: Fäuste hoch, kleiner Sprung
   const a = S({ hip: [0, .93, 0], fl: [.15, .084, 0], kl: [.2, 0, 1], tl: [.2, 0, 1], hl: [.27, 1.30, .22], el: [.8, -1, -.2], pl: [-1, 0, 0], ...fist });
   const d = S({ hip: [0, .84, -.05], pel: [10, 0, 0], head: [-8, 0, 0], fl: [.15, .084, 0], kl: [.25, 0, 1], tl: [.2, 0, 1], hl: [.26, 1.14, .20], el: [.8, -1, -.4], pl: [-1, 0, 0], ...fist });
