@@ -22,9 +22,15 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 ## Trainingslogik
 
 - Plan: `PHASES` und `planW`. Die Kurzfassung (`plan…-k`) hat eine Runde und zählt als Plantraining.
-- Stufen: `UP` nennt je Übung die schwereren Ausführungen. Nach der letzten Runde fragt die App, wie viel noch ging (0 nichts, 1 ein bis drei, 2 vier oder mehr). Die Antworten liegen als `r` am Training, `steps` rechnet daraus die Stufen. Eine 2 hebt an, zwei Nullen hintereinander senken.
+- Stufen: `UP` nennt je Übung die schwereren Ausführungen, jede mit eigener Bewegung in `3d/steps.js` und eigenem Bild (`3d/img/<id>_<n>.jpg`). `RAMP` verteilt sie auf die 26 Wochen, `stepAt` liefert die Stufe einer Woche. Früher erreichte Stufen gehen nicht verloren (`earned`).
+- Bewertung: Nach dem ganzen Training ein Tipp auf einer Skala von 1 (viel zu leicht) bis 5 (viel zu schwer), gespeichert als `f`. „Etwas“ ändert die Übungszeit um 5 Sekunden, „viel“ verschiebt alle Stufen um eine (`rate`, `D.set.lift`).
 - Bei „zwei Sekunden halten“ hält auch der Trainer an (`holdAt`, `hold` in `3d/stage.js`). Ruckelt das Gerät, rechnet die Bühne gröber (`ease`).
 - `WHY` enthält die Texte und Quellen der Seite „Warum das wirkt“.
+
+## Bewegungen
+
+- `steady` in `3d/trainer.js` rechnet jede Bewegung einmal vor und glättet Ellbogen, Hände und Unterarme. Gestreckte Arme laufen dabei auf Bögen.
+- `3d/band.js` spannt das Band Bild für Bild um den Körper: Eine Kette aus Punkten wird straff gezogen und aus den Körperteilen herausgeschoben.
 
 ## Motivation
 
