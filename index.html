@@ -476,7 +476,7 @@ async function start3d(){try{L3=await import('./3d/dress.js');const{createStage}
 const lookKey=()=>JSON.stringify(L3.tidy(D.set.look)),plain=()=>lookKey()==JSON.stringify(L3.DEFAULT);
 function dressUp(){if(!stage3)return;const k=lookKey();if(k==worn)return;worn=k;stage3.wear(D.set.look).catch(()=>{worn='';toast('Die Figur konnte nicht geladen werden.','OK')})}
 // Übungsbilder mit dem eigenen Trainer: einmal auf dem Gerät gerechnet und dort gespeichert
-const SHOT=4,idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('turnhalle-bilder',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('b',mode),x=f(t.objectStore('b'));t.oncomplete=()=>{ok(x.result);q.result.close()};t.onerror=()=>no(t.error)}});
+const SHOT=5,idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('turnhalle-bilder',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('b',mode),x=f(t.objectStore('b'));t.oncomplete=()=>{ok(x.result);q.result.close()};t.onerror=()=>no(t.error)}});
 let shooting=0;
 function useShots(m){for(const u of Object.values(shots))URL.revokeObjectURL(u);shots={};for(const k in m)shots[k]=URL.createObjectURL(new Blob([m[k]],{type:'image/jpeg'}));render()}
 async function loadShots(){const no=++shooting,key=SHOT+lookKey();if(plain()){if(Object.keys(shots).length)useShots({});return}

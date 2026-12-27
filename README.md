@@ -32,6 +32,9 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 - `steady` in `3d/trainer.js` rechnet jede Bewegung einmal vor und glättet Ellbogen, Hände und Unterarme. Gestreckte Arme laufen dabei auf Bögen.
 - `3d/band.js` spannt das Band Bild für Bild um den Körper: Eine Kette aus Punkten wird straff gezogen und aus den Körperteilen herausgeschoben.
 
+- Ähneln sich zwei Haltungen, geht die Figur weich in die nächste Übung über (`near2`, `blend` in `3d/stage.js`), sonst blendet die Bühne kurz ab. Beim Dehnen zeigt sie den Atemtakt (`CALM`).
+- `snap` macht ein Standbild in eigener Größe, daraus baut `share` das Bild zum Teilen.
+
 ## Motivation
 
 - Level und Punkte (`level`), Rekorde (`records`), Medaillen (`medals`) und die Serie mit Jokern (`chain`) werden immer aus dem Verlauf gerechnet, nichts davon wird extra gespeichert.

@@ -243,7 +243,7 @@ EX.seitre = EX.seit; other('seitli', 'seit'); EX.einli = EX.einbein; other('einr
 { // Doppelkinn im Liegen: Kinn einziehen, Kopf knapp anheben
   const h = { hip: [0, .125, 0], pel: [-89, 0, 0], hl: [.29, .075, .02], el: [1, .2, 0], pl: [0, -1, 0], dl: [.05, 0, 1], cl: .06, fl: [.13, .084, .43], kl: [.05, 1, .2], tl: [.08, 0, 1] };
   const a = S({ ...h, sp: [2, 0, 0], head: [2, 0, 0] }), b = S({ ...h, sp: [3, 0, 0], head: [21, 0, 0] });
-  add('kopf', 5, [[0, a], [1.1, b], [3.6, b], [4.6, a]], { az: 74, el: .7, look: [0, .22, -.22], wide: 1.45, tall: 1.05, mat: [.8, 2, -.05] });
+  add('kopf', 5, [[0, a], [1.1, b], [3.6, b], [4.6, a]], { az: 74, el: .6, look: [0, .24, -.42], wide: 1.05, tall: .78, mat: [.8, 2, -.05], cue: [[1.1, 3.6, 'Halten']] });
 }
 { // Seitliche Nackendehnung, Kopf zur rechten Schulter
   const h = { hip: [0, .94, 0], fl: [.12, .084, 0], hl: [.33, .84, .02], el: [.6, 0, -1], pl: [-1, 0, 0] };
