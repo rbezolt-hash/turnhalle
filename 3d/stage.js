@@ -2,7 +2,6 @@
 import { T, P, loadTrainer, clip, mirror, steady } from './trainer.js';
 import { EX } from './steps.js';
 import { band } from './band.js';
-import { hantel } from './hantel.js';
 import { muscles } from './muscles.js';
 import { dress, tidy } from './dress.js';
 import { living, breathOf, blinkOf, contacts } from './life.js';
@@ -31,7 +30,6 @@ export function propsFor(e, fem) {
   if (e.prop == 'bottles') { // kleine Wasserflaschen in den Händen
     const m = std('#8fb7d8', .25, { transparent: true, opacity: .85 }), cap = std('#ff5630', .5), one = () => { const b = new T.Group(), c = new T.Mesh(new T.CylinderGeometry(.026, .026, .15, 16), m), k = new T.Mesh(new T.CylinderGeometry(.012, .012, .03, 12), cap); k.position.y = .09; c.castShadow = true; b.add(c, k); g.add(b); return b; }, two = { l: one(), r: one() }, Y = new T.Vector3(0, 1, 0);
     g.userData.tick = rig => { for (const k of ['l', 'r']) { const v = n => rig.b[n + '_' + k].getWorldPosition(new T.Vector3()), a = v('index_01'), b = v('pinky_01'), c = v('middle_02'), h = v('middle_01'); two[k].position.copy(h).lerp(c, .6); two[k].quaternion.setFromUnitVectors(Y, a.sub(b).normalize()); } }; }
-  if (e.prop == 'hantel') { const h = hantel(); g.add(h); g.userData.tick = h.userData.tick; g.userData.load = h.userData.load; }
   if (e.prop == 'wall') g.add(box(1.5, 2.3, .08, 0, 1.15, e.pz, std('#4a4d54', .85)));
   if (e.mat) { const [w, l, z] = e.mat, m = box(w, .012, l, 0, .0, z || 0, std('#33363c', .92)); m.position.y = .001; m.castShadow = false; g.add(m); }
   return g;
@@ -75,7 +73,7 @@ function studio() {
 const BODY = { len: 4, az: 0, look: [0, .93, 0], el: .25, wide: 1.05, tall: 2.02, keys: [[0, P({ hl: [.36, .84, .06], hr: [-.36, .84, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0] })], [2, P({ hl: [.36, .845, .06], hr: [-.36, .845, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0], sp: [-1.5, 0, 0] })]] };
 // Zwischen zwei Haltungen: Zahlen und Punkte gerade, Drehungen auf dem kürzesten Weg
 const mix = (a, b, k) => { const o = { ...b }; for (const n in b) { const x = a[n], y = b[n]; if (x == null || y == null) continue; o[n] = Array.isArray(y) ? y.map((v, i) => x[i] + (v - x[i]) * k) : y.isQuaternion ? x.clone().slerp(y, k) : typeof y == 'number' ? x + (y - x) * k : y; } return o; };
-const SOLID = /bar|chair|step|wall|hantel/; // feste Geräte, dort wird beim Wechsel abgeblendet
+const SOLID = /bar|chair|step|wall/; // feste Geräte, dort wird beim Wechsel abgeblendet
 // Dehnübungen: ruhiger Atem, vier Sekunden ein, fünf aus. Die Anzeige und der Brustkorb laufen im selben Takt
 const CALM = new Set(['kind', 'hund', 'hueft', 'nackseit']), IN = 4, OUT = 5, airOf = c => { const x = c % (IN + OUT), k = x < IN ? x / IN : 1 - (x - IN) / OUT; return k * k * (3 - 2 * k); };
 const FILE = { m: 'male', w: 'female' };
@@ -109,7 +107,7 @@ export async function createStage(canvas, base, look) {
     // life 0 bis 1: Atmung, Blinzeln, feines Schwanken und ruhige Kamerafahrt; soft blendet beim Wechsel der Übung kurz ab
     show(n, o = {}) { const m = !!o.flip; const go = o.soft && id && (n != id || m != flip); if (go && !soft && near2(n, m)) { blend = { t: 0, p: pose, v: view }; o = { ...o, soft: 0 }; } else if (go) { if (!soft) soft = { t: 0 }; soft.n = n; soft.o = { ...o, soft: 0 }; return api; } if (soft) { soft = null; canvas.style.opacity = 1; } if (!blend || blend.t) { if (n != id || m != flip) blend = null; }
       pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; mood = o.mood || 0; hold = o.hold; if (!life) now = mood; if (!life) zoom = near;
-      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } props?.userData.tint?.(o.band); { const k = o.load + '|' + o.neu; if (props?.userData.load && props.userData.k != k) { props.userData.k = k; props.userData.load(o.load || 1, o.neu); } } return api; },
+      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } props?.userData.tint?.(o.band); return api; },
     // Farbe des Studiolichts, sobald es leuchtet: Farbwert, 'bunt' oder nichts für Orange
     light(c) { rainbow = c == 'bunt'; paintLight(rainbow || !c ? '#ff6a3d' : c); },
     // Kommt das Gerät nicht mit, rechnet die Bühne etwas gröber
