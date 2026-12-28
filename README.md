@@ -42,6 +42,7 @@ Die Muskelkarte steht in `3d/muscles.js` (Lage der Muskeln auf der Figur) und in
 ## Motivation
 
 - Level und Punkte (`level`), Rekorde (`records`), Medaillen (`medals`) und die Serie mit Jokern (`chain`) werden immer aus dem Verlauf gerechnet, nichts davon wird extra gespeichert.
+- Level zum Anfassen: `3d/hantel.js` baut die Langhantel (20 kg Stange, je Level 10 kg mehr), `showLevel` zeigt die Level-Seite, `showUp` den Aufstieg. `LIGHT` legt fest, ab welchem Level es welche Lichtfarbe gibt (`D.set.light`), ab Level 10 ist die Stange golden. `TASKS` ist die Aufgabe der Woche (+50 Punkte), `worth` schätzt die Punkte des nächsten Trainings.
 - Zurufe im Training: `cheer` und `between`. Die Aufnahmen heißen `halb`, `zehn`, `lob`, `mitte`, `letzte`, `schluss`, `woche`, `rekord`, `level`, `wieder`. Technik-Hinweise (`TIP`) heißen `t_…`.
 - Erinnerung: `remind` erzeugt eine Kalenderdatei mit drei wöchentlichen Terminen.
 - Studiolicht: `mood` in `3d/stage.js` (0 neutral, 1 Übung läuft, 2 Jubel). Punkte gibt es auch für neue Stufen und für den Wiedereinstieg nach fünf oder mehr Tagen.

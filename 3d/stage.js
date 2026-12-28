@@ -2,6 +2,7 @@
 import { T, P, loadTrainer, clip, mirror, steady } from './trainer.js';
 import { EX } from './steps.js';
 import { band } from './band.js';
+import { hantel } from './hantel.js';
 import { muscles } from './muscles.js';
 import { dress, tidy } from './dress.js';
 import { living, breathOf, blinkOf, contacts } from './life.js';
@@ -30,6 +31,7 @@ export function propsFor(e, fem) {
   if (e.prop == 'bottles') { // kleine Wasserflaschen in den Händen
     const m = std('#8fb7d8', .25, { transparent: true, opacity: .85 }), cap = std('#ff5630', .5), one = () => { const b = new T.Group(), c = new T.Mesh(new T.CylinderGeometry(.026, .026, .15, 16), m), k = new T.Mesh(new T.CylinderGeometry(.012, .012, .03, 12), cap); k.position.y = .09; c.castShadow = true; b.add(c, k); g.add(b); return b; }, two = { l: one(), r: one() }, Y = new T.Vector3(0, 1, 0);
     g.userData.tick = rig => { for (const k of ['l', 'r']) { const v = n => rig.b[n + '_' + k].getWorldPosition(new T.Vector3()), a = v('index_01'), b = v('pinky_01'), c = v('middle_02'), h = v('middle_01'); two[k].position.copy(h).lerp(c, .6); two[k].quaternion.setFromUnitVectors(Y, a.sub(b).normalize()); } }; }
+  if (e.prop == 'hantel') { const h = hantel(); g.add(h); g.userData.tick = h.userData.tick; g.userData.load = h.userData.load; }
   if (e.prop == 'wall') g.add(box(1.5, 2.3, .08, 0, 1.15, e.pz, std('#4a4d54', .85)));
   if (e.mat) { const [w, l, z] = e.mat, m = box(w, .012, l, 0, .0, z || 0, std('#33363c', .92)); m.position.y = .001; m.castShadow = false; g.add(m); }
   return g;
@@ -73,7 +75,7 @@ function studio() {
 const BODY = { len: 4, az: 0, look: [0, .93, 0], el: .25, wide: 1.05, tall: 2.02, keys: [[0, P({ hl: [.36, .84, .06], hr: [-.36, .84, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0] })], [2, P({ hl: [.36, .845, .06], hr: [-.36, .845, .06], fl: [.14, .084, 0], fr: [-.14, .084, 0], sp: [-1.5, 0, 0] })]] };
 // Zwischen zwei Haltungen: Zahlen und Punkte gerade, Drehungen auf dem kürzesten Weg
 const mix = (a, b, k) => { const o = { ...b }; for (const n in b) { const x = a[n], y = b[n]; if (x == null || y == null) continue; o[n] = Array.isArray(y) ? y.map((v, i) => x[i] + (v - x[i]) * k) : y.isQuaternion ? x.clone().slerp(y, k) : typeof y == 'number' ? x + (y - x) * k : y; } return o; };
-const SOLID = /bar|chair|step|wall/; // feste Geräte, dort wird beim Wechsel abgeblendet
+const SOLID = /bar|chair|step|wall|hantel/; // feste Geräte, dort wird beim Wechsel abgeblendet
 // Dehnübungen: ruhiger Atem, vier Sekunden ein, fünf aus. Die Anzeige und der Brustkorb laufen im selben Takt
 const CALM = new Set(['kind', 'hund', 'hueft', 'nackseit']), IN = 4, OUT = 5, airOf = c => { const x = c % (IN + OUT), k = x < IN ? x / IN : 1 - (x - IN) / OUT; return k * k * (3 - 2 * k); };
 const FILE = { m: 'male', w: 'female' };
@@ -89,7 +91,8 @@ export async function createStage(canvas, base, look) {
   let heat, swap = () => {}; await wear(look);
   // Stimmung: 0 neutral, 1 Übung läuft (Studio leuchtet orange), 2 Jubel (pulsiert). Wechselt weich
   let mood = 0, now = 0; const C = (a, b) => [new T.Color(a), new T.Color(b)], cTube = C('#fff6ee', '#ff6a3d'), cGlow = C('#ffffff', '#ffb59c'), cRim = C('#ffd9c8', '#ff5a2c');
-  const tint = dt => { const to = mood == 2 ? .72 + .28 * Math.sin(clock * 6) : mood; now += (to - now) * Math.min(1, dt * (mood == 2 ? 9 : 2.6)); const u = room.userData; u.tube.color.lerpColors(...cTube, now); for (const m of u.soft) m.color.copy(u.tube.color); u.glow.color.lerpColors(...cGlow, now); rims[1].color.lerpColors(...cRim, now); rims[1].intensity = 1 + 2.2 * now; };
+  let rainbow = false; const hue = new T.Color(), paintLight = c => { hue.set(c); cTube[1].copy(hue); cGlow[1].copy(hue).lerp(new T.Color('#ffffff'), .5); cRim[1].copy(hue).multiplyScalar(.9); };
+  const tint = dt => { if (rainbow) paintLight(`hsl(${Math.round(clock * 14) % 360}, 90%, 62%)`);  const to = mood == 2 ? .72 + .28 * Math.sin(clock * 6) : mood; now += (to - now) * Math.min(1, dt * (mood == 2 ? 9 : 2.6)); const u = room.userData; u.tube.color.lerpColors(...cTube, now); for (const m of u.soft) m.color.copy(u.tube.color); u.glow.color.lerpColors(...cGlow, now); rims[1].color.lerpColors(...cRim, now); rims[1].intensity = 1 + 2.2 * now; };
   const cam = new T.PerspectiveCamera(26, 1, .1, 40); let id = null, e, f, t = 0, props = null, drag = 0, W = 0, H = 0, flip = false, pad = 0, low = 0, az, spin = 0, px = null, life = 0, clock = 0, since = 9, soft = null, turned = 0, zoom = 0, near = 0, hold = null, wait = 0, sharp = 1, pose = null, view = null, blend = null, pace = 1;
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w != W || h != H) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * sharp); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } return true; };
   // Bewegung vorbereiten, die geglättete Fassung bleibt je Figur im Speicher
@@ -106,7 +109,9 @@ export async function createStage(canvas, base, look) {
     // life 0 bis 1: Atmung, Blinzeln, feines Schwanken und ruhige Kamerafahrt; soft blendet beim Wechsel der Übung kurz ab
     show(n, o = {}) { const m = !!o.flip; const go = o.soft && id && (n != id || m != flip); if (go && !soft && near2(n, m)) { blend = { t: 0, p: pose, v: view }; o = { ...o, soft: 0 }; } else if (go) { if (!soft) soft = { t: 0 }; soft.n = n; soft.o = { ...o, soft: 0 }; return api; } if (soft) { soft = null; canvas.style.opacity = 1; } if (!blend || blend.t) { if (n != id || m != flip) blend = null; }
       pad = o.pad || 0; low = o.low || 0; az = o.az; spin = o.spin || 0; life = o.life || 0; heat = o.heat; me.muscle.show(heat); near = o.near ? 1 : 0; mood = o.mood || 0; hold = o.hold; if (!life) now = mood; if (!life) zoom = near;
-      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } props?.userData.tint?.(o.band); return api; },
+      if (n != id || m != flip) { if (n != id) { t = 0; wait = 0; if (props) actor.remove(props); props = propsFor(EX[n] || BODY, me.fem); actor.add(props); } id = n; flip = m; me.clothes.plait.userData.reset(); e = EX[n] || BODY; drag = 0; since = 0; still(); } props?.userData.tint?.(o.band); { const k = o.load + '|' + o.neu; if (props?.userData.load && props.userData.k != k) { props.userData.k = k; props.userData.load(o.load || 1, o.neu); } } return api; },
+    // Farbe des Studiolichts, sobald es leuchtet: Farbwert, 'bunt' oder nichts für Orange
+    light(c) { rainbow = c == 'bunt'; paintLight(rainbow || !c ? '#ff6a3d' : c); },
     // Kommt das Gerät nicht mit, rechnet die Bühne etwas gröber
     ease() { if (sharp > .6) { sharp *= .82; W = 0; } },
     dispose() { r.dispose(); r.forceContextLoss(); },

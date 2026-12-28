@@ -309,6 +309,11 @@ EX.bulli = EX.bul; other('bulre', 'bul');
 // Bilder dieser Ausdauerübungen entstehen im orangen Licht
 export const HOT = ['hampel', 'knielauf', 'burpee', 'berg', 'boxen', 'sprung', 'jubel'];
 export const STILL = {hampel:.5,knie:.45,liege:.44,ausfall:.25,crunch:.45,stufe:.12,dips:.45,liegerot:.382,burpee:.3,bruecke:.45,superman:.45,rad:0,beinheben:.44,seitaus:.25,boxen:.16,vier:.26,waden:.42,sprung:.34,armkreis:.2,beuge:.5,katze:.1,kobra:.45,seitbeuge:.28,hueft:.4,klimm:.44,negativ:.2,hangknie:.4,dreher:.52,haengen:0,rudern:.4,kopf:.5,nackseit:.5,yheben:.45,seitheb:.42,liegeeng:.45,liegeerh:.45,tap:.23,bul:.45,bulli:.45,bulre:.45,vorrud:.4,kreuz:.44,drueck:.4,pike:.45,bandzieh:.42,einbein:.45,einli:.45,einre:.45,deadbug:.28,rplank:0};
+{ // Levelaufstieg: Langhantel von den Schultern über den Kopf, oben stehen bleiben
+  const h = { hip: [0, .925, 0], fl: [.17, .084, 0], kl: [.25, 0, 1], tl: [.25, 0, 1], cl: .97, cr: .97, pl: [0, 0, 1], dl: [0, 1, 0] };
+  const a = S({ ...h, hl: [.30, 1.40, .17], el: [.35, -1, .25] }), d = S({ ...h, hip: [0, .84, -.01], pel: [4, 0, 0], hl: [.30, 1.31, .17], el: [.35, -1, .25] }), b = S({ ...h, hip: [0, .935, 0], head: [-6, 0, 0], hl: [.32, 1.93, .02], el: [1, -.2, .1] }), b2 = S({ ...h, hip: [0, .93, 0], head: [-6, 0, 0], hl: [.32, 1.915, .03], el: [1, -.2, .1] });
+  add('hantel', 6, [[0, a], [1.9, a], [2.25, d], [2.75, b], [3.4, b2], [4, b], [4.6, b2], [5.5, a]], { az: 12, look: [0, 1.12, 0], wide: 1.75, tall: 2.5, prop: 'hantel' });
+}
 { // Jubel nach dem Training: Fäuste hoch, kleiner Sprung
   const a = S({ hip: [0, .93, 0], fl: [.15, .084, 0], kl: [.2, 0, 1], tl: [.2, 0, 1], hl: [.27, 1.30, .22], el: [.8, -1, -.2], pl: [-1, 0, 0], ...fist });
   const d = S({ hip: [0, .84, -.05], pel: [10, 0, 0], head: [-8, 0, 0], fl: [.15, .084, 0], kl: [.25, 0, 1], tl: [.2, 0, 1], hl: [.26, 1.14, .20], el: [.8, -1, -.4], pl: [-1, 0, 0], ...fist });
